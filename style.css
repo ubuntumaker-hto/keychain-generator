@@ -3,9 +3,15 @@
 }
 
 
+html,
 body {
     margin: 0;
-    padding: 18px;
+    min-height: 100%;
+}
+
+
+body {
+    padding: 14px;
 
     background: #f3f3f3;
 
@@ -24,11 +30,11 @@ body {
 
 .container {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1240px;
 
     margin: 0 auto;
 
-    padding: 30px;
+    padding: 22px 26px;
 
     background: #ffffff;
 
@@ -40,45 +46,62 @@ body {
 }
 
 
-h1 {
-    margin-top: 0;
-    margin-bottom: 18px;
+/* =========================================
+   CABEÇALHO
+   ========================================= */
 
-    font-size: 34px;
+.cabecalho {
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid #ededed;
+
+    padding-bottom: 13px;
 }
 
 
-h2 {
-    margin-top: 0;
-    margin-bottom: 10px;
+h1 {
+    margin: 0;
 
-    font-size: 24px;
+    font-size: 29px;
+
+    line-height: 1.1;
 }
 
 
 .introducao {
-    margin-bottom: 0;
+    margin:
+        5px
+        0
+        0
+        0;
 
-    line-height: 1.5;
+    color: #666;
+
+    font-size: 13px;
+}
+
+
+h2 {
+    margin: 0;
+
+    font-size: 21px;
 }
 
 
 /* =========================================
-   LAYOUT
+   LAYOUT PRINCIPAL
    ========================================= */
 
 .painel {
     display: grid;
 
     grid-template-columns:
-        340px
+        310px
         minmax(0, 1fr);
 
-    gap: 35px;
+    gap: 26px;
 
     align-items: start;
-
-    margin-top: 28px;
 }
 
 
@@ -91,14 +114,22 @@ h2 {
 
     flex-direction: column;
 
-    gap: 7px;
+    gap: 9px;
 }
 
 
-.controles > label {
-    margin-top: 9px;
+.grupo-controle {
+    display: flex;
 
-    font-size: 14px;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+
+.grupo-controle label,
+.controles > label {
+    font-size: 13px;
 
     font-weight: 500;
 }
@@ -109,9 +140,9 @@ h2 {
 .controles select {
     width: 100%;
 
-    height: 40px;
+    height: 34px;
 
-    padding: 7px 10px;
+    padding: 5px 8px;
 
     border: 1px solid #c8c8c8;
 
@@ -119,7 +150,7 @@ h2 {
 
     background: #ffffff;
 
-    font-size: 15px;
+    font-size: 14px;
 }
 
 
@@ -135,19 +166,24 @@ h2 {
 .controles input[type="range"] {
     width: 100%;
 
-    margin-top: 5px;
-    margin-bottom: 5px;
+    margin: 2px 0;
 }
 
 
-.controles small {
-    display: block;
+/* =========================================
+   PARÂMETROS EM DUAS COLUNAS
+   ========================================= */
 
-    color: #666;
+.grade-parametros {
+    display: grid;
 
-    font-size: 12px;
+    grid-template-columns:
+        1fr
+        1fr;
 
-    line-height: 1.35;
+    gap:
+        8px
+        10px;
 }
 
 
@@ -156,8 +192,7 @@ h2 {
    ========================================= */
 
 .mais-opcoes {
-    margin-top: 8px;
-    margin-bottom: 2px;
+    margin: 1px 0;
 }
 
 
@@ -169,18 +204,19 @@ h2 {
     align-items: center;
     justify-content: center;
 
-    min-height: 34px;
+    min-height: 30px;
 
-    padding: 7px 30px;
+    padding:
+        5px
+        28px;
 
     background: #eeeeee;
 
-    border-radius: 7px;
+    border-radius: 6px;
 
     color: #222;
 
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 13px;
 
     cursor: pointer;
 
@@ -200,11 +236,9 @@ h2 {
 
     position: absolute;
 
-    left: 12px;
+    left: 10px;
 
     color: #999;
-
-    font-size: 13px;
 }
 
 
@@ -213,40 +247,35 @@ h2 {
 }
 
 
-.mais-opcoes summary:hover {
-    background: #e7e7e7;
-}
-
-
 .mais-opcoes-conteudo {
-    margin-top: 8px;
+    margin-top: 6px;
 
     padding:
         5px
-        4px
-        5px
-        14px;
+        3px
+        2px
+        11px;
 
     border-left: 2px solid #eeeeee;
 }
 
 
 .opcao-avancada {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 
 .opcao-avancada:last-child {
-    margin-bottom: 5px;
+    margin-bottom: 2px;
 }
 
 
 .opcao-avancada > label {
     display: block;
 
-    margin-bottom: 7px;
+    margin-bottom: 4px;
 
-    font-size: 14px;
+    font-size: 13px;
 }
 
 
@@ -256,150 +285,114 @@ h2 {
     align-items: center;
     justify-content: space-between;
 
-    gap: 10px;
-
-    margin-bottom: 2px;
+    gap: 8px;
 }
 
 
 .opcao-cabecalho label {
-    font-size: 14px;
+    font-size: 13px;
 }
 
 
 .valor-opcao {
-    min-width: 52px;
+    min-width: 46px;
 
-    padding: 3px 7px;
+    padding: 2px 6px;
 
     background: #eeeeee;
 
-    border-radius: 12px;
+    border-radius: 10px;
 
     color: #555;
 
-    font-size: 12px;
+    font-size: 11px;
 
     text-align: center;
 }
 
 
-.opcao-avancada input[type="range"] {
-    margin-top: 6px;
-    margin-bottom: 5px;
-}
-
-
-.opcao-avancada select {
-    margin-top: 2px;
-}
-
-
 /* =========================================
-   CHECKBOX
+   PREENCHIMENTO
    ========================================= */
+
+.preenchimento-box {
+    margin-top: 2px;
+
+    padding: 9px 10px;
+
+    background: #fafafa;
+
+    border: 1px solid #e2e2e2;
+
+    border-radius: 6px;
+}
+
 
 .checkbox-container {
     display: flex;
 
     align-items: center;
 
-    gap: 8px;
-
-    margin-top: 16px !important;
+    gap: 7px;
 
     cursor: pointer;
+
+    font-size: 13px;
 }
 
 
 .checkbox-container input {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
 
     margin: 0;
 }
 
 
-/* =========================================
-   DIMENSÕES
-   ========================================= */
+.aviso-fabricacao {
+    margin:
+        6px
+        0
+        0
+        23px;
 
-#dimensoesFinais {
-    margin-top: 14px;
-    margin-bottom: 8px;
+    color: #7a5b00;
 
-    padding: 10px 12px;
+    font-size: 11px;
 
-    background: #f3f3f3;
-
-    border-radius: 5px;
-
-    font-size: 14px;
-
-    font-weight: bold;
+    line-height: 1.35;
 }
 
 
 /* =========================================
-   BOTÕES
+   LEGENDA
    ========================================= */
 
-button {
-    width: 100%;
+.legenda-cores {
+    display: flex;
 
-    min-height: 42px;
+    flex-wrap: wrap;
 
-    margin-top: 5px;
+    gap: 10px;
 
-    padding: 10px 16px;
+    padding-top: 1px;
 
-    border: 0;
-
-    border-radius: 7px;
-
-    background: #222;
-
-    color: #ffffff;
-
-    font-size: 14px;
-
-    cursor: pointer;
-
-    transition:
-        background 0.15s ease,
-        transform 0.05s ease;
+    font-size: 11px;
 }
 
 
-button:hover:not(:disabled) {
-    background: #3b3b3b;
+.legenda.vermelho {
+    color: #d00000;
 }
 
 
-button:active:not(:disabled) {
-    transform: translateY(1px);
+.legenda.azul {
+    color: #0000cc;
 }
 
 
-button:disabled {
-    background: #aaa;
-
-    cursor: default;
-}
-
-
-/* =========================================
-   MENSAGEM
-   ========================================= */
-
-#mensagem {
-    min-height: 20px;
-
-    margin-top: 8px;
-
-    color: #555;
-
-    font-size: 13px;
+.legenda.preto {
+    color: #111111;
 }
 
 
@@ -412,17 +405,51 @@ button:disabled {
 }
 
 
-.descricao-preview {
-    margin-top: 0;
-    margin-bottom: 15px;
+.visualizacao-cabecalho {
+    display: flex;
 
-    color: #666;
+    align-items: flex-start;
+    justify-content: space-between;
 
-    font-size: 13px;
+    gap: 20px;
 
-    line-height: 1.4;
+    margin-bottom: 7px;
 }
 
+
+.descricao-preview {
+    margin:
+        3px
+        0
+        0
+        0;
+
+    color: #777;
+
+    font-size: 12px;
+}
+
+
+#dimensoesFinais {
+    margin: 0;
+
+    padding: 7px 10px;
+
+    background: #f3f3f3;
+
+    border-radius: 5px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   SCROLL DA PRANCHETA
+   ========================================= */
 
 .preview-scroll {
     width: 100%;
@@ -430,10 +457,10 @@ button:disabled {
     overflow: auto;
 
     padding:
+        5px
+        5px
         8px
-        8px
-        16px
-        8px;
+        5px;
 }
 
 
@@ -450,7 +477,7 @@ button:disabled {
 
     border: 1px solid #ddd;
 
-    border-radius: 10px;
+    border-radius: 9px;
 
     overflow: hidden;
 
@@ -461,7 +488,7 @@ button:disabled {
 
 
 /* =========================================
-   CANTO DAS RÉGUAS
+   CANTO DA RÉGUA
    ========================================= */
 
 .canto-regua {
@@ -492,7 +519,7 @@ button:disabled {
 
 
 /* =========================================
-   RÉGUA HORIZONTAL
+   RÉGUAS
    ========================================= */
 
 .regua-horizontal {
@@ -513,10 +540,6 @@ button:disabled {
 }
 
 
-/* =========================================
-   RÉGUA VERTICAL
-   ========================================= */
-
 .regua-vertical {
     position: absolute;
 
@@ -536,7 +559,7 @@ button:disabled {
 
 
 /* =========================================
-   MARCAS DA RÉGUA
+   MARCAS DAS RÉGUAS
    ========================================= */
 
 .tick-horizontal {
@@ -618,7 +641,7 @@ button:disabled {
 
 
 /* =========================================
-   ÁREA MILIMETRADA
+   GRADE
    ========================================= */
 
 .area-medicao {
@@ -727,7 +750,7 @@ button:disabled {
 
     z-index: 3;
 
-    padding: 6px 9px;
+    padding: 5px 8px;
 
     background:
         rgba(255, 255, 255, 0.92);
@@ -736,13 +759,85 @@ button:disabled {
 
     color: #333;
 
-    font-size: 13px;
+    font-size: 12px;
+
+    font-weight: 500;
+}
+
+
+/* =========================================
+   BOTÕES ABAIXO DA PRANCHETA
+   ========================================= */
+
+.acoes-preview {
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 10px;
+
+    margin-top: 7px;
+}
+
+
+button {
+    min-height: 40px;
+
+    padding: 9px 16px;
+
+    border: 0;
+
+    border-radius: 7px;
+
+    background: #222;
+
+    color: #ffffff;
+
+    font-size: 14px;
 
     font-weight: 500;
 
-    box-shadow:
-        0 1px 4px
-        rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        transform 0.05s ease;
+}
+
+
+button:hover:not(:disabled) {
+    background: #3b3b3b;
+}
+
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+
+button:disabled {
+    background: #aaa;
+
+    cursor: default;
+}
+
+
+#mensagem {
+    min-height: 17px;
+
+    margin:
+        5px
+        0
+        0
+        0;
+
+    color: #666;
+
+    font-size: 11px;
+
+    text-align: right;
 }
 
 
@@ -753,24 +848,31 @@ button:disabled {
 @media (max-width: 850px) {
 
     body {
-        padding: 10px;
+        padding: 8px;
     }
 
 
     .container {
-        padding: 20px;
+        padding: 18px;
     }
 
 
     .painel {
-        grid-template-columns:
-            1fr;
-
-        gap: 30px;
+        grid-template-columns: 1fr;
     }
 
 
     h1 {
-        font-size: 28px;
+        font-size: 25px;
+    }
+
+
+    .acoes-preview {
+        grid-template-columns: 1fr;
+    }
+
+
+    .visualizacao-cabecalho {
+        flex-direction: column;
     }
 }
