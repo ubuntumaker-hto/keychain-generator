@@ -115,11 +115,43 @@ let geracaoAtual = 0;
 
 let frameAtualizacao = null;
 
+let timerAtualizacaoPesada = null;
+
+
 const cacheFontes =
     new Map();
 
 const fontesEmCarregamento =
     new Map();
+
+
+// =====================================================
+// CACHE DE GEOMETRIA
+//
+// Guarda somente a geometria mais recente.
+// Isso é suficiente para tornar muito mais rápidos:
+//
+// - movimento da argola
+// - mudança do furo
+// - espessura da argola
+// - altura final
+// - preenchimento
+// =====================================================
+
+let cacheTexto = {
+
+    chave: null,
+
+    geometria: null
+};
+
+
+let cacheContorno = {
+
+    chave: null,
+
+    contorno: null
+};
 
 
 // =====================================================
@@ -146,9 +178,14 @@ function aplicarCapitalizacao(
     if (modo === "capitalize") {
 
         return texto.replace(
+
             /(^|[\s-])([^\s-])/g,
 
-            (resultado, separador, letra) =>
+            (
+                resultado,
+                separador,
+                letra
+            ) =>
                 separador +
                 letra.toUpperCase()
         );
@@ -160,7 +197,10 @@ function aplicarCapitalizacao(
 
 
 // =====================================================
-// TEXTO COM ESPAÇAMENTO PERSONALIZADO
+// PATH COM ESPAÇAMENTO PERSONALIZADO
+//
+// Só é usado se o espaçamento for diferente de zero.
+// Com 0%, usamos fonte.getPath(), que é mais rápido.
 // =====================================================
 
 function gerarPathTextoPersonalizado(
@@ -184,11 +224,6 @@ function gerarPathTextoPersonalizado(
         tamanho /
         fonte.unitsPerEm;
 
-
-    /*
-        10% equivale aproximadamente
-        a 0,1 em adicional entre caracteres.
-    */
 
     const espacamentoExtra =
         tamanho *
@@ -264,7 +299,7 @@ function gerarPathTextoPersonalizado(
 
 
 // =====================================================
-// CARREGAMENTO DE FONTE
+// FONTE
 // =====================================================
 
 function carregarFonte(
@@ -420,6 +455,12 @@ function pontoCubico(
 
 // =====================================================
 // OPENTYPE → POLÍGONOS
+//
+// Voltamos para 12 segmentos.
+//
+// Era 12 na versão rápida original.
+// A versão anterior passou para 20 e aumentou
+// bastante o número de pontos processados.
 // =====================================================
 
 function pathParaPoligonos(
@@ -436,13 +477,8 @@ function pathParaPoligonos(
         null;
 
 
-    /*
-        Maior que anteriormente para
-        preservar melhor as curvas das letras.
-    */
-
     const segmentosCurva =
-        20;
+        12;
 
 
     function finalizar() {
@@ -731,7 +767,7 @@ function unirPaths(
 
 
 // =====================================================
-// OFFSET GENÉRICO
+// OFFSET
 // =====================================================
 
 function offsetPaths(
@@ -767,6 +803,34 @@ function offsetPaths(
 
     return unirPaths(
         resultado
+    );
+}
+
+
+// =====================================================
+// CONTORNO RÁPIDO ORIGINAL
+// =====================================================
+
+function gerarContorno(
+    poligonos,
+    distancia
+) {
+
+    const paths =
+        converterParaClipper(
+            poligonos
+        );
+
+
+    const unidos =
+        unirPaths(
+            paths
+        );
+
+
+    return offsetPaths(
+        unidos,
+        distancia
     );
 }
 
@@ -1006,7 +1070,7 @@ function selecionarContornoPrincipal(
 
 
 // =====================================================
-// COMEÇA O SLIDER NO LADO ESQUERDO
+// INÍCIO DO SLIDER À ESQUERDA
 // =====================================================
 
 function iniciarPathPelaEsquerda(
@@ -1782,6 +1846,315 @@ function pathClipperParaSvg(
 
 
 // =====================================================
+// GEOMETRIA DAS LETRAS COM CACHE
+// =====================================================
+
+function gerarGeometriaTexto(
+    fonte,
+    caminhoFonte,
+    texto,
+    tamanho,
+    espacamentoPercentual,
+    engrossarPercentual
+) {
+
+    const chave =
+        [
+            caminhoFonte,
+            texto,
+            tamanho,
+            espacamentoPercentual,
+            engrossarPercentual
+        ].join("|");
+
+
+    if (
+        cacheTexto.chave ===
+        chave
+    ) {
+
+        return cacheTexto.geometria;
+    }
+
+
+    // =================================================
+    // CAMINHO TIPOGRÁFICO
+    //
+    // Espaçamento 0 = caminho rápido original.
+    // =================================================
+
+    let pathTexto;
+
+
+    if (
+        espacamentoPercentual ===
+        0
+    ) {
+
+        pathTexto =
+            fonte.getPath(
+                texto,
+                0,
+                0,
+                tamanho
+            );
+    }
+
+    else {
+
+        pathTexto =
+            gerarPathTextoPersonalizado(
+                fonte,
+                texto,
+                tamanho,
+                espacamentoPercentual
+            );
+    }
+
+
+    const poligonos =
+        pathParaPoligonos(
+            pathTexto
+        );
+
+
+    if (
+        !poligonos.length
+    ) {
+
+        throw new Error(
+            "Não foi possível gerar as letras."
+        );
+    }
+
+
+    let geometria;
+
+
+    // =================================================
+    // CAMINHO RÁPIDO
+    //
+    // Sem engrossamento:
+    // NÃO converte as letras para Clipper.
+    // =================================================
+
+    if (
+        engrossarPercentual ===
+        0
+    ) {
+
+        const bbox =
+            pathTexto.getBoundingBox();
+
+
+        geometria = {
+
+            chave,
+
+            modoClipper:
+                false,
+
+            pathData:
+                pathTexto.toPathData(
+                    3
+                ),
+
+            poligonos,
+
+            textoClipper:
+                null,
+
+            bbox: {
+
+                minX:
+                    bbox.x1,
+
+                minY:
+                    bbox.y1,
+
+                maxX:
+                    bbox.x2,
+
+                maxY:
+                    bbox.y2
+            }
+        };
+    }
+
+
+    // =================================================
+    // CAMINHO AVANÇADO
+    //
+    // Só executa ClipperOffset nas letras
+    // quando o usuário realmente pediu.
+    // =================================================
+
+    else {
+
+        let textoClipper =
+            unirPaths(
+                converterParaClipper(
+                    poligonos
+                )
+            );
+
+
+        const ajusteEspessura =
+            tamanho *
+            (
+                engrossarPercentual /
+                100
+            ) *
+            0.08;
+
+
+        textoClipper =
+            offsetPaths(
+                textoClipper,
+                ajusteEspessura
+            );
+
+
+        if (
+            !textoClipper.length
+        ) {
+
+            throw new Error(
+                "As letras ficaram finas demais."
+            );
+        }
+
+
+        geometria = {
+
+            chave,
+
+            modoClipper:
+                true,
+
+            pathData:
+                clipperParaSvg(
+                    textoClipper
+                ),
+
+            poligonos:
+                null,
+
+            textoClipper,
+
+            bbox:
+                boundingBoxClipper(
+                    textoClipper
+                )
+        };
+    }
+
+
+    cacheTexto = {
+
+        chave,
+
+        geometria
+    };
+
+
+    /*
+        Uma nova geometria invalida
+        o cache do contorno.
+    */
+
+    cacheContorno = {
+
+        chave: null,
+
+        contorno: null
+    };
+
+
+    return geometria;
+}
+
+
+// =====================================================
+// CONTORNO COM CACHE
+// =====================================================
+
+function obterContorno(
+    geometria,
+    borda
+) {
+
+    const chave =
+        `${geometria.chave}|borda=${borda}`;
+
+
+    if (
+        cacheContorno.chave ===
+        chave
+    ) {
+
+        return cacheContorno.contorno;
+    }
+
+
+    let contorno;
+
+
+    if (
+        geometria.modoClipper
+    ) {
+
+        contorno =
+            offsetPaths(
+                geometria.textoClipper,
+                borda
+            );
+    }
+
+    else {
+
+        /*
+            Exatamente o caminho utilizado
+            pela versão rápida anterior.
+        */
+
+        contorno =
+            gerarContorno(
+                geometria.poligonos,
+                borda
+            );
+    }
+
+
+    contorno =
+        apenasContornosExternos(
+            contorno
+        );
+
+
+    if (
+        !contorno.length
+    ) {
+
+        throw new Error(
+            "Não foi possível gerar o contorno."
+        );
+    }
+
+
+    cacheContorno = {
+
+        chave,
+
+        contorno
+    };
+
+
+    return contorno;
+}
+
+
+// =====================================================
 // RÉGUA HORIZONTAL
 // =====================================================
 
@@ -2235,14 +2608,10 @@ async function gerarSvg() {
             inputTexto.value.trim();
 
 
-        const capitalizacao =
-            selectCapitalizacao.value;
-
-
         const texto =
             aplicarCapitalizacao(
                 textoOriginal,
-                capitalizacao
+                selectCapitalizacao.value
             );
 
 
@@ -2301,6 +2670,10 @@ async function gerarSvg() {
         const caminhoFonte =
             selectFonte.value;
 
+
+        // -----------------------------------------
+        // VALORES NA INTERFACE
+        // -----------------------------------------
 
         valorPosicaoArgola.textContent =
             `${posicaoArgola.toFixed(1)}%`;
@@ -2381,137 +2754,47 @@ async function gerarSvg() {
         }
 
 
-        // -----------------------------------------
-        // PATH TIPOGRÁFICO
-        // -----------------------------------------
+        // =================================================
+        // GEOMETRIA DAS LETRAS
+        //
+        // Pode vir diretamente do cache.
+        // =================================================
 
-        const pathTexto =
-            gerarPathTextoPersonalizado(
+        const geometriaTexto =
+            gerarGeometriaTexto(
                 fonte,
+                caminhoFonte,
                 texto,
                 tamanho,
-                espacamentoPercentual
+                espacamentoPercentual,
+                engrossarPercentual
             );
 
-
-        const poligonosTexto =
-            pathParaPoligonos(
-                pathTexto
-            );
-
-
-        if (
-            !poligonosTexto.length
-        ) {
-
-            throw new Error(
-                "Não foi possível gerar as letras."
-            );
-        }
-
-
-        // -----------------------------------------
-        // TEXTO EM CLIPPER
-        // -----------------------------------------
-
-        let textoClipper =
-            unirPaths(
-                converterParaClipper(
-                    poligonosTexto
-                )
-            );
-
-
-        /*
-            O percentual de "engrossar" é convertido
-            para um pequeno offset proporcional
-            ao tamanho tipográfico.
-
-            40% representa um engrossamento perceptível,
-            mas sem destruir rapidamente o desenho.
-        */
-
-        const ajusteEspessura =
-            tamanho *
-            (
-                engrossarPercentual /
-                100
-            ) *
-            0.08;
-
-
-        if (
-            Math.abs(
-                ajusteEspessura
-            ) >
-            0.0001
-        ) {
-
-            textoClipper =
-                offsetPaths(
-                    textoClipper,
-                    ajusteEspessura
-                );
-
-
-            if (
-                !textoClipper.length
-            ) {
-
-                throw new Error(
-                    "As letras ficaram finas demais. " +
-                    "Aumente a espessura."
-                );
-            }
-        }
-
-
-        // -----------------------------------------
-        // PATH FINAL DAS LETRAS
-        // -----------------------------------------
 
         const pathDataTexto =
-            clipperParaSvg(
-                textoClipper
-            );
+            geometriaTexto.pathData;
 
 
         const bboxTexto =
-            boundingBoxClipper(
-                textoClipper
-            );
+            geometriaTexto.bbox;
 
 
-        // -----------------------------------------
-        // CONTORNO EXTERNO
-        // -----------------------------------------
+        // =================================================
+        // CONTORNO
+        //
+        // Também usa cache.
+        // =================================================
 
-        let contorno =
-            offsetPaths(
-                textoClipper,
+        const contorno =
+            obterContorno(
+                geometriaTexto,
                 borda
             );
 
 
-        contorno =
-            apenasContornosExternos(
-                contorno
-            );
-
-
-        if (
-            !contorno.length
-        ) {
-
-            throw new Error(
-                "Não foi possível gerar o contorno."
-            );
-        }
-
-
-        // -----------------------------------------
+        // =================================================
         // ARGOLA
-        // -----------------------------------------
+        // =================================================
 
         let contornoPrincipal =
             selecionarContornoPrincipal(
@@ -2616,9 +2899,9 @@ async function gerarSvg() {
             );
 
 
-        // -----------------------------------------
+        // =================================================
         // DIMENSÕES
-        // -----------------------------------------
+        // =================================================
 
         const bboxFinal =
             boundingBoxClipper(
@@ -2654,9 +2937,9 @@ async function gerarSvg() {
             } mm`;
 
 
-        // -----------------------------------------
-        // MARGEM DO ARQUIVO
-        // -----------------------------------------
+        // =================================================
+        // MARGEM SVG
+        // =================================================
 
         const margemMm =
             2;
@@ -2699,9 +2982,9 @@ async function gerarSvg() {
             mmPorUnidade;
 
 
-        // -----------------------------------------
-        // ESPESSURA DAS LINHAS DE REFERÊNCIA
-        // -----------------------------------------
+        // =================================================
+        // LINHA
+        // =================================================
 
         const espessuraLinhaMm =
             0.2;
@@ -2712,9 +2995,9 @@ async function gerarSvg() {
             mmPorUnidade;
 
 
-        // -----------------------------------------
+        // =================================================
         // PATHS
-        // -----------------------------------------
+        // =================================================
 
         const pathBase =
             clipperParaSvg(
@@ -2758,7 +3041,6 @@ async function gerarSvg() {
         fill-rule="evenodd"
     />
 
-
     <path
         id="letras"
         d="${pathDataTexto}"
@@ -2796,7 +3078,6 @@ async function gerarSvg() {
         stroke-linecap="round"
         fill-rule="evenodd"
     />
-
 
     <path
         d="${pathDataTexto}"
@@ -2921,7 +3202,6 @@ async function gerarSvg() {
             fill-rule="evenodd"
         />
 
-
         <path
             id="letras-chaveiro"
             d="${pathDataTexto}"
@@ -2958,9 +3238,9 @@ async function gerarSvg() {
         `.trim();
 
 
-        // -----------------------------------------
-        // SOMENTE A GERAÇÃO MAIS NOVA
-        // -----------------------------------------
+        // =================================================
+        // SOMENTE A GERAÇÃO MAIS RECENTE
+        // =================================================
 
         if (
             meuId !==
@@ -2970,6 +3250,10 @@ async function gerarSvg() {
             return;
         }
 
+
+        // =================================================
+        // RESULTADOS
+        // =================================================
 
         svgGerado =
             novoSvg;
@@ -3039,7 +3323,7 @@ async function gerarSvg() {
 
 
 // =====================================================
-// NOME DO ARQUIVO
+// NOME
 // =====================================================
 
 function nomeSeguro() {
@@ -3096,7 +3380,9 @@ function baixarSvgDuplaCamada() {
 
 
 // =====================================================
-// ATUALIZAÇÃO AUTOMÁTICA
+// ATUALIZAÇÃO RÁPIDA
+//
+// Usada nos controles normais.
 // =====================================================
 
 function solicitarAtualizacao() {
@@ -3125,6 +3411,45 @@ function solicitarAtualizacao() {
 
 
 // =====================================================
+// ATUALIZAÇÃO PESADA
+//
+// Engrossamento e espaçamento podem alterar toda a
+// tipografia.
+//
+// Esperamos 40 ms para evitar gerar várias geometrias
+// enquanto o slider ainda está se movimentando.
+// =====================================================
+
+function solicitarAtualizacaoPesada() {
+
+    if (
+        timerAtualizacaoPesada !==
+        null
+    ) {
+
+        clearTimeout(
+            timerAtualizacaoPesada
+        );
+    }
+
+
+    timerAtualizacaoPesada =
+        setTimeout(
+            () => {
+
+                timerAtualizacaoPesada =
+                    null;
+
+
+                gerarSvg();
+
+            },
+            40
+        );
+}
+
+
+// =====================================================
 // EVENTOS
 // =====================================================
 
@@ -3140,11 +3465,19 @@ botaoBaixarDuplaCamada.addEventListener(
 );
 
 
+// -----------------------------------------------------
+// TEXTO
+// -----------------------------------------------------
+
 inputTexto.addEventListener(
     "input",
     solicitarAtualizacao
 );
 
+
+// -----------------------------------------------------
+// TAMANHO
+// -----------------------------------------------------
 
 inputTamanho.addEventListener(
     "input",
@@ -3152,11 +3485,19 @@ inputTamanho.addEventListener(
 );
 
 
+// -----------------------------------------------------
+// BORDA
+// -----------------------------------------------------
+
 inputBorda.addEventListener(
     "input",
     solicitarAtualizacao
 );
 
+
+// -----------------------------------------------------
+// FURO
+// -----------------------------------------------------
 
 inputFuro.addEventListener(
     "input",
@@ -3164,17 +3505,29 @@ inputFuro.addEventListener(
 );
 
 
+// -----------------------------------------------------
+// ESPESSURA DA ARGOLA
+// -----------------------------------------------------
+
 inputEspessuraArgola.addEventListener(
     "input",
     solicitarAtualizacao
 );
 
 
+// -----------------------------------------------------
+// ALTURA FINAL
+// -----------------------------------------------------
+
 inputAlturaFinal.addEventListener(
     "input",
     solicitarAtualizacao
 );
 
+
+// -----------------------------------------------------
+// POSIÇÃO DA ARGOLA
+// -----------------------------------------------------
 
 inputPosicaoArgola.addEventListener(
     "input",
@@ -3193,9 +3546,9 @@ inputPosicaoArgola.addEventListener(
 );
 
 
-// =====================================================
-// NOVAS OPÇÕES
-// =====================================================
+// -----------------------------------------------------
+// ENGROSSAMENTO
+// -----------------------------------------------------
 
 inputEngrossar.addEventListener(
     "input",
@@ -3215,10 +3568,14 @@ inputEngrossar.addEventListener(
             }${valor}%`;
 
 
-        solicitarAtualizacao();
+        solicitarAtualizacaoPesada();
     }
 );
 
+
+// -----------------------------------------------------
+// ESPAÇAMENTO
+// -----------------------------------------------------
 
 inputEspacamentoLetras.addEventListener(
     "input",
@@ -3238,10 +3595,14 @@ inputEspacamentoLetras.addEventListener(
             }${valor}%`;
 
 
-        solicitarAtualizacao();
+        solicitarAtualizacaoPesada();
     }
 );
 
+
+// -----------------------------------------------------
+// CAPITALIZAÇÃO
+// -----------------------------------------------------
 
 selectCapitalizacao.addEventListener(
     "change",
@@ -3249,11 +3610,19 @@ selectCapitalizacao.addEventListener(
 );
 
 
+// -----------------------------------------------------
+// PREENCHIMENTO
+// -----------------------------------------------------
+
 inputIncluirPreenchimento.addEventListener(
     "change",
     gerarSvg
 );
 
+
+// -----------------------------------------------------
+// FONTE
+// -----------------------------------------------------
 
 selectFonte.addEventListener(
     "change",
