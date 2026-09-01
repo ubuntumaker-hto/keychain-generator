@@ -2,24 +2,16 @@
     box-sizing: border-box;
 }
 
-
 html,
 body {
     margin: 0;
     min-height: 100%;
 }
 
-
 body {
     padding: 14px;
-
     background: #f3f3f3;
-
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
+    font-family: Arial, Helvetica, sans-serif;
     color: #202020;
 }
 
@@ -31,18 +23,11 @@ body {
 .container {
     width: 100%;
     max-width: 1240px;
-
     margin: 0 auto;
-
     padding: 22px 26px;
-
     background: #ffffff;
-
     border-radius: 14px;
-
-    box-shadow:
-        0 5px 20px
-        rgba(0, 0, 0, 0.08);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
 
@@ -52,38 +37,24 @@ body {
 
 .cabecalho {
     margin-bottom: 15px;
-
     border-bottom: 1px solid #ededed;
-
     padding-bottom: 13px;
 }
 
-
 h1 {
     margin: 0;
-
     font-size: 29px;
-
     line-height: 1.1;
 }
 
-
 .introducao {
-    margin:
-        5px
-        0
-        0
-        0;
-
+    margin: 5px 0 0 0;
     color: #666;
-
     font-size: 13px;
 }
 
-
 h2 {
     margin: 0;
-
     font-size: 21px;
 }
 
@@ -94,13 +65,8 @@ h2 {
 
 .painel {
     display: grid;
-
-    grid-template-columns:
-        310px
-        minmax(0, 1fr);
-
+    grid-template-columns: 310px minmax(0, 1fr);
     gap: 26px;
-
     align-items: start;
 }
 
@@ -111,62 +77,56 @@ h2 {
 
 .controles {
     display: flex;
-
     flex-direction: column;
-
     gap: 9px;
 }
 
-
 .grupo-controle {
     display: flex;
-
     flex-direction: column;
-
     gap: 4px;
 }
-
 
 .grupo-controle label,
 .controles > label {
     font-size: 13px;
-
     font-weight: 500;
 }
-
 
 .controles input[type="text"],
 .controles input[type="number"],
 .controles select {
     width: 100%;
-
     height: 34px;
-
     padding: 5px 8px;
-
     border: 1px solid #c8c8c8;
-
     border-radius: 5px;
-
     background: #ffffff;
-
     font-size: 14px;
 }
-
 
 .controles input[type="text"]:focus,
 .controles input[type="number"]:focus,
 .controles select:focus {
     outline: none;
-
     border-color: #555;
 }
 
+.controles input:disabled {
+    background: #eeeeee;
+    color: #999;
+    cursor: not-allowed;
+}
 
 .controles input[type="range"] {
     width: 100%;
-
     margin: 2px 0;
+}
+
+.grupo-controle small {
+    color: #777;
+    font-size: 11px;
+    line-height: 1.35;
 }
 
 
@@ -176,14 +136,8 @@ h2 {
 
 .grade-parametros {
     display: grid;
-
-    grid-template-columns:
-        1fr
-        1fr;
-
-    gap:
-        8px
-        10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
 }
 
 
@@ -195,171 +149,119 @@ h2 {
     margin: 1px 0;
 }
 
-
 .mais-opcoes summary {
     position: relative;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     min-height: 30px;
-
-    padding:
-        5px
-        28px;
-
+    padding: 5px 28px;
     background: #eeeeee;
-
     border-radius: 6px;
-
     color: #222;
-
     font-size: 13px;
-
     cursor: pointer;
-
     user-select: none;
-
     list-style: none;
 }
-
 
 .mais-opcoes summary::-webkit-details-marker {
     display: none;
 }
 
-
 .mais-opcoes summary::before {
     content: "▸";
-
     position: absolute;
-
     left: 10px;
-
     color: #999;
 }
-
 
 .mais-opcoes[open] summary::before {
     content: "▾";
 }
 
-
 .mais-opcoes-conteudo {
     margin-top: 6px;
-
-    padding:
-        5px
-        3px
-        2px
-        11px;
-
+    padding: 5px 3px 2px 11px;
     border-left: 2px solid #eeeeee;
 }
-
 
 .opcao-avancada {
     margin-bottom: 10px;
 }
 
-
 .opcao-avancada:last-child {
     margin-bottom: 2px;
 }
 
-
 .opcao-avancada > label {
     display: block;
-
     margin-bottom: 4px;
-
     font-size: 13px;
 }
 
-
 .opcao-cabecalho {
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
     gap: 8px;
 }
-
 
 .opcao-cabecalho label {
     font-size: 13px;
 }
 
-
 .valor-opcao {
     min-width: 46px;
-
     padding: 2px 6px;
-
     background: #eeeeee;
-
     border-radius: 10px;
-
     color: #555;
-
     font-size: 11px;
-
     text-align: center;
 }
 
 
 /* =========================================
-   PREENCHIMENTO
+   IDENTIFICAÇÃO / PREENCHIMENTO
    ========================================= */
 
+.identificacao-box,
 .preenchimento-box {
     margin-top: 2px;
-
     padding: 9px 10px;
-
     background: #fafafa;
-
     border: 1px solid #e2e2e2;
-
     border-radius: 6px;
 }
 
+.identificacao-box {
+    background: #f4f8fb;
+    border-color: #d8e2ea;
+}
+
+.campo-autor {
+    margin-top: 9px;
+}
 
 .checkbox-container {
     display: flex;
-
     align-items: center;
-
     gap: 7px;
-
     cursor: pointer;
-
     font-size: 13px;
 }
-
 
 .checkbox-container input {
     width: 16px;
     height: 16px;
-
     margin: 0;
 }
 
-
 .aviso-fabricacao {
-    margin:
-        6px
-        0
-        0
-        23px;
-
+    margin: 6px 0 0 23px;
     color: #7a5b00;
-
     font-size: 11px;
-
     line-height: 1.35;
 }
 
@@ -370,26 +272,19 @@ h2 {
 
 .legenda-cores {
     display: flex;
-
     flex-wrap: wrap;
-
     gap: 10px;
-
     padding-top: 1px;
-
     font-size: 11px;
 }
-
 
 .legenda.vermelho {
     color: #d00000;
 }
 
-
 .legenda.azul {
     color: #0000cc;
 }
-
 
 .legenda.preto {
     color: #111111;
@@ -404,45 +299,27 @@ h2 {
     min-width: 0;
 }
 
-
 .visualizacao-cabecalho {
     display: flex;
-
     align-items: flex-start;
     justify-content: space-between;
-
     gap: 20px;
-
     margin-bottom: 7px;
 }
 
-
 .descricao-preview {
-    margin:
-        3px
-        0
-        0
-        0;
-
+    margin: 3px 0 0 0;
     color: #777;
-
     font-size: 12px;
 }
 
-
 #dimensoesFinais {
     margin: 0;
-
     padding: 7px 10px;
-
     background: #f3f3f3;
-
     border-radius: 5px;
-
     font-size: 12px;
-
     font-weight: bold;
-
     white-space: nowrap;
 }
 
@@ -453,14 +330,8 @@ h2 {
 
 .preview-scroll {
     width: 100%;
-
     overflow: auto;
-
-    padding:
-        5px
-        5px
-        8px
-        5px;
+    padding: 5px 5px 8px 5px;
 }
 
 
@@ -470,90 +341,50 @@ h2 {
 
 .mesa-medicao {
     position: relative;
-
     flex: none;
-
     background: #ffffff;
-
     border: 1px solid #ddd;
-
     border-radius: 9px;
-
     overflow: hidden;
-
-    box-shadow:
-        0 3px 10px
-        rgba(0, 0, 0, 0.12);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
-
-
-/* =========================================
-   CANTO DA RÉGUA
-   ========================================= */
 
 .canto-regua {
     position: absolute;
-
     left: 0;
     top: 0;
-
     width: 38px;
     height: 30px;
-
     display: flex;
-
     align-items: center;
     justify-content: center;
-
     background: #f5f5f5;
-
     border-right: 1px solid #d5d5d5;
     border-bottom: 1px solid #d5d5d5;
-
     color: #888;
-
     font-size: 10px;
-
     z-index: 5;
 }
 
-
-/* =========================================
-   RÉGUAS
-   ========================================= */
-
 .regua-horizontal {
     position: absolute;
-
     left: 38px;
     top: 0;
-
     height: 30px;
-
     background: #f8f8f8;
-
     border-bottom: 1px solid #d5d5d5;
-
     overflow: hidden;
-
     z-index: 4;
 }
 
-
 .regua-vertical {
     position: absolute;
-
     left: 0;
     top: 30px;
-
     width: 38px;
-
     background: #f8f8f8;
-
     border-right: 1px solid #d5d5d5;
-
     overflow: hidden;
-
     z-index: 4;
 }
 
@@ -564,78 +395,54 @@ h2 {
 
 .tick-horizontal {
     position: absolute;
-
     bottom: 0;
-
     width: 1px;
     height: 5px;
-
     background: #bbb;
 }
-
 
 .tick-horizontal.medio {
     height: 9px;
 }
 
-
 .tick-horizontal.maior {
     height: 13px;
-
     background: #999;
 }
 
-
 .tick-horizontal .label {
     position: absolute;
-
     top: -14px;
     left: 0;
-
     transform: translateX(-50%);
-
     color: #888;
-
     font-size: 10px;
-
     white-space: nowrap;
 }
 
-
 .tick-vertical {
     position: absolute;
-
     right: 0;
-
     height: 1px;
     width: 5px;
-
     background: #bbb;
 }
-
 
 .tick-vertical.medio {
     width: 9px;
 }
 
-
 .tick-vertical.maior {
     width: 13px;
-
     background: #999;
 }
 
-
 .tick-vertical .label {
     position: absolute;
-
     right: 16px;
     top: -6px;
-
     color: #888;
-
     font-size: 10px;
-
     white-space: nowrap;
 }
 
@@ -646,72 +453,24 @@ h2 {
 
 .area-medicao {
     position: absolute;
-
     left: 38px;
     top: 30px;
-
     overflow: hidden;
-
     background-color: #ffffff;
-
     background-image:
-
-        linear-gradient(
-            to right,
-            #cfcfcf 1px,
-            transparent 1px
-        ),
-
-        linear-gradient(
-            to bottom,
-            #cfcfcf 1px,
-            transparent 1px
-        ),
-
-        linear-gradient(
-            to right,
-            #e1e1e1 1px,
-            transparent 1px
-        ),
-
-        linear-gradient(
-            to bottom,
-            #e1e1e1 1px,
-            transparent 1px
-        ),
-
-        linear-gradient(
-            to right,
-            #f0f0f0 1px,
-            transparent 1px
-        ),
-
-        linear-gradient(
-            to bottom,
-            #f0f0f0 1px,
-            transparent 1px
-        );
-
-
+        linear-gradient(to right, #cfcfcf 1px, transparent 1px),
+        linear-gradient(to bottom, #cfcfcf 1px, transparent 1px),
+        linear-gradient(to right, #e1e1e1 1px, transparent 1px),
+        linear-gradient(to bottom, #e1e1e1 1px, transparent 1px),
+        linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+        linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
     background-size:
-
-        var(--grid-10)
-        var(--grid-10),
-
-        var(--grid-10)
-        var(--grid-10),
-
-        var(--grid-5)
-        var(--grid-5),
-
-        var(--grid-5)
-        var(--grid-5),
-
-        var(--grid-1)
-        var(--grid-1),
-
-        var(--grid-1)
-        var(--grid-1);
+        var(--grid-10) var(--grid-10),
+        var(--grid-10) var(--grid-10),
+        var(--grid-5) var(--grid-5),
+        var(--grid-5) var(--grid-5),
+        var(--grid-1) var(--grid-1),
+        var(--grid-1) var(--grid-1);
 }
 
 
@@ -721,19 +480,14 @@ h2 {
 
 .peca-preview {
     position: absolute;
-
     display: block;
-
     z-index: 2;
 }
 
-
 .peca-preview svg {
     display: block;
-
     width: 100%;
     height: 100%;
-
     overflow: visible;
 }
 
@@ -744,23 +498,14 @@ h2 {
 
 .medidas-preview {
     position: absolute;
-
     left: 12px;
     bottom: 10px;
-
     z-index: 3;
-
     padding: 5px 8px;
-
-    background:
-        rgba(255, 255, 255, 0.92);
-
+    background: rgba(255, 255, 255, 0.92);
     border-radius: 5px;
-
     color: #333;
-
     font-size: 12px;
-
     font-weight: 500;
 }
 
@@ -771,73 +516,56 @@ h2 {
 
 .acoes-preview {
     display: grid;
-
-    grid-template-columns:
-        1fr
-        1fr;
-
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-
     margin-top: 7px;
 }
 
-
 button {
     min-height: 40px;
-
     padding: 9px 16px;
-
     border: 0;
-
     border-radius: 7px;
-
     background: #222;
-
     color: #ffffff;
-
     font-size: 14px;
-
     font-weight: 500;
-
     cursor: pointer;
-
     transition:
         background 0.15s ease,
         transform 0.05s ease;
 }
 
-
 button:hover:not(:disabled) {
     background: #3b3b3b;
 }
-
 
 button:active:not(:disabled) {
     transform: translateY(1px);
 }
 
-
 button:disabled {
     background: #aaa;
-
     cursor: default;
 }
 
-
 #mensagem {
     min-height: 17px;
-
-    margin:
-        5px
-        0
-        0
-        0;
-
+    margin: 5px 0 0 0;
     color: #666;
-
     font-size: 11px;
-
     text-align: right;
+}
+
+.nota-download {
+    margin-top: 9px;
+    padding: 8px 10px;
+    background: #f7f7f7;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+    color: #666;
+    font-size: 11px;
+    line-height: 1.4;
 }
 
 
@@ -846,33 +574,33 @@ button:disabled {
    ========================================= */
 
 @media (max-width: 850px) {
-
     body {
         padding: 8px;
     }
-
 
     .container {
         padding: 18px;
     }
 
-
     .painel {
         grid-template-columns: 1fr;
     }
-
 
     h1 {
         font-size: 25px;
     }
 
-
     .acoes-preview {
         grid-template-columns: 1fr;
     }
 
-
     .visualizacao-cabecalho {
         flex-direction: column;
+    }
+}
+
+@media (max-width: 520px) {
+    .grade-parametros {
+        grid-template-columns: 1fr;
     }
 }
