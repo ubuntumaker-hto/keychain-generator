@@ -1,50 +1,73 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
+
 
 <head>
     <meta charset="UTF-8">
+
 
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
     >
 
+
     <title>Gerador de chaveiros - NuRIA</title>
+
 
     <link
         rel="stylesheet"
-        href="style.css?v=25"
+        href="style.css?v=26"
     >
 </head>
 
+
 <body>
 
+
     <main class="container">
+
 
         <header class="cabecalho">
             <div>
                 <h1>Gerador de chaveiros - NuRIA</h1>
+
 
                 <p class="introducao">
                     Configure o texto e gere arquivos SVG
                     prontos para fabricação.
                 </p>
             </div>
+
+
+            <span
+                id="versaoFerramenta"
+                class="versao-ferramenta"
+                aria-label="Versão da ferramenta"
+            >
+                v26
+            </span>
         </header>
 
 
+
+
         <div class="painel">
+
 
             <!-- ================================= -->
             <!-- CONTROLES                         -->
             <!-- ================================= -->
 
+
             <section class="controles">
+
 
                 <div class="grupo-controle">
                     <label for="texto">
                         Texto
                     </label>
+
 
                     <input
                         type="text"
@@ -55,15 +78,19 @@
                 </div>
 
 
+
+
                 <div class="grupo-controle">
                     <label for="fonte">
                         Fonte
                     </label>
 
+
                     <select id="fonte">
                         <option value="fonts/Atma-Regular.ttf">
                             Atma
                         </option>
+
 
                         <option
                             value="fonts/Chewy-Regular.ttf"
@@ -72,73 +99,91 @@
                             Chewy
                         </option>
 
+
                         <option value="fonts/Courgette-Regular.ttf">
                             Courgette
                         </option>
+
 
                         <option value="fonts/Fredoka[wdth,wght].ttf">
                             Fredoka
                         </option>
 
+
                         <option value="fonts/Merienda[wght].ttf">
                             Merienda
                         </option>
+
 
                         <option value="fonts/Overlock-Regular.ttf">
                             Overlock
                         </option>
 
+
                         <option value="fonts/LilitaOne-Regular.ttf">
                             Lilita One
                         </option>
+
 
                         <option value="fonts/BubblegumSans-Regular.ttf">
                             Bubblegum Sans
                         </option>
 
+
                         <option value="fonts/ConcertOne-Regular.ttf">
                             Concert One
                         </option>
+
 
                         <option value="fonts/Coiny-Regular.ttf">
                             Coiny
                         </option>
 
+
                         <option value="fonts/TitanOne-Regular.ttf">
                             Titan One
                         </option>
+
 
                         <option value="fonts/Sniglet-Regular.ttf">
                             Sniglet
                         </option>
 
+
                         <option value="fonts/Chicle-Regular.ttf">
                             Chicle
                         </option>
+
 
                         <option value="fonts/Modak-Regular.ttf">
                             Modak
                         </option>
 
+
                         <option value="fonts/Baloo2[wght].ttf">
                             Baloo 2
                         </option>
+
 
                         <option value="fonts/LuckiestGuy-Regular.ttf">
                             Luckiest Guy
                         </option>
 
+
                         <option value="fonts/Boogaloo-Regular.ttf">
                             Boogaloo
                         </option>
+
 
                         <option value="fonts/CarterOne.ttf">
                             Carter One
                         </option>
 
+
                         <option value="fonts/CherryBombOne-Regular.ttf">
                             Cherry Bomb One
                         </option>
+
 
                         <option value="fonts/Ribeye-Regular.ttf">
                             Ribeye
@@ -147,18 +192,23 @@
                 </div>
 
 
+
+
                 <details class="mais-opcoes">
                     <summary>
                         Mais opções
                     </summary>
 
+
                     <div class="mais-opcoes-conteudo">
+
 
                         <div class="opcao-avancada">
                             <div class="opcao-cabecalho">
                                 <label for="engrossar">
                                     Espessura das letras
                                 </label>
+
 
                                 <span
                                     id="valorEngrossar"
@@ -167,6 +217,7 @@
                                     0%
                                 </span>
                             </div>
+
 
                             <input
                                 type="range"
@@ -179,11 +230,14 @@
                         </div>
 
 
+
+
                         <div class="opcao-avancada">
                             <div class="opcao-cabecalho">
                                 <label for="espacamentoLetras">
                                     Espaçamento entre letras
                                 </label>
+
 
                                 <span
                                     id="valorEspacamentoLetras"
@@ -192,6 +246,7 @@
                                     0%
                                 </span>
                             </div>
+
 
                             <input
                                 type="range"
@@ -204,10 +259,13 @@
                         </div>
 
 
+
+
                         <div class="opcao-avancada">
                             <label for="capitalizacao">
                                 Capitalização
                             </label>
+
 
                             <select id="capitalizacao">
                                 <option
@@ -217,13 +275,16 @@
                                     Manter original
                                 </option>
 
+
                                 <option value="capitalize">
                                     Iniciais maiúsculas
                                 </option>
 
+
                                 <option value="upper">
                                     Todas maiúsculas
                                 </option>
+
 
                                 <option value="lower">
                                     Todas minúsculas
@@ -231,16 +292,21 @@
                             </select>
                         </div>
 
+
                     </div>
                 </details>
 
 
+
+
                 <div class="grade-parametros">
+
 
                     <div class="grupo-controle">
                         <label for="tamanho">
                             Tamanho da fonte
                         </label>
+
 
                         <input
                             type="number"
@@ -253,10 +319,13 @@
                     </div>
 
 
+
+
                     <div class="grupo-controle">
                         <label for="borda">
                             Borda
                         </label>
+
 
                         <input
                             type="number"
@@ -269,10 +338,13 @@
                     </div>
 
 
+
+
                     <div class="grupo-controle">
                         <label for="furo">
                             Furo
                         </label>
+
 
                         <input
                             type="number"
@@ -285,10 +357,13 @@
                     </div>
 
 
+
+
                     <div class="grupo-controle">
                         <label for="espessuraArgola">
                             Argola
                         </label>
+
 
                         <input
                             type="number"
@@ -300,17 +375,22 @@
                         >
                     </div>
 
+
                 </div>
+
+
 
 
                 <div class="grupo-controle">
                     <label for="posicaoArgola">
                         Posição da argola:
 
+
                         <strong id="valorPosicaoArgola">
                             0.0%
                         </strong>
                     </label>
+
 
                     <input
                         type="range"
@@ -323,27 +403,41 @@
                 </div>
 
 
+
+
                 <div class="grupo-controle">
                     <label for="alturaFinal">
                         Altura final (mm)
                     </label>
+
 
                     <input
                         type="number"
                         id="alturaFinal"
                         value="25"
                         min="10"
-                        max="100"
+                        max="50"
                         step="0.5"
                     >
+
+
+                    <small>
+                        Limite máximo da peça: 80 × 50 mm.
+                        Se a largura ultrapassar 80 mm,
+                        o chaveiro será reduzido proporcionalmente.
+                    </small>
                 </div>
+
+
 
 
                 <!-- ================================= -->
                 <!-- IDENTIFICAÇÃO                     -->
                 <!-- ================================= -->
 
+
                 <div class="identificacao-box">
+
 
                     <label class="checkbox-container">
                         <input
@@ -351,15 +445,18 @@
                             id="identificarAutor"
                         >
 
+
                         <span>
                             Incluir nome do autor
                         </span>
                     </label>
 
+
                     <div class="grupo-controle campo-autor">
                         <label for="nomeAutor">
                             Nome do autor
                         </label>
+
 
                         <input
                             type="text"
@@ -369,20 +466,26 @@
                             disabled
                         >
 
+
                         <small>
                             Quando ativado, o nome é gravado em azul
                             5 mm abaixo do chaveiro.
                         </small>
                     </div>
 
+
                 </div>
+
+
 
 
                 <!-- ================================= -->
                 <!-- PREENCHIMENTO                     -->
                 <!-- ================================= -->
 
+
                 <div class="preenchimento-box">
+
 
                     <label class="checkbox-container">
                         <input
@@ -390,10 +493,12 @@
                             id="incluirPreenchimento"
                         >
 
+
                         <span>
                             Incluir preenchimento das letras
                         </span>
                     </label>
+
 
                     <p class="aviso-fabricacao">
                         ⚠ O preenchimento exige gravação de área
@@ -401,7 +506,10 @@
                         de fabricação.
                     </p>
 
+
                 </div>
+
+
 
 
                 <div class="legenda-cores">
@@ -409,73 +517,93 @@
                         ● Corte
                     </span>
 
+
                     <span class="legenda azul">
                         ● Contorno
                     </span>
+
 
                     <span class="legenda preto">
                         ● Preenchimento
                     </span>
                 </div>
 
+
             </section>
+
+
 
 
             <!-- ===================================== -->
             <!-- VISUALIZAÇÃO                          -->
             <!-- ===================================== -->
 
+
             <section class="visualizacao">
 
+
                 <div class="visualizacao-cabecalho">
+
 
                     <div>
                         <h2>
                             Visualização
                         </h2>
 
+
                         <p class="descricao-preview">
                             Grade dimensional em milímetros.
                         </p>
                     </div>
 
+
                     <p id="dimensoesFinais">
                         Dimensões finais: —
                     </p>
 
+
                 </div>
 
 
+
+
                 <div class="preview-scroll">
+
 
                     <div
                         id="mesaMedicao"
                         class="mesa-medicao"
                     >
 
+
                         <div class="canto-regua">
                             mm
                         </div>
+
 
                         <div
                             id="reguaHorizontal"
                             class="regua-horizontal"
                         ></div>
 
+
                         <div
                             id="reguaVertical"
                             class="regua-vertical"
                         ></div>
+
 
                         <div
                             id="areaMedicao"
                             class="area-medicao"
                         >
 
+
                             <div
                                 id="pecaPreview"
                                 class="peca-preview"
                             ></div>
+
 
                             <div
                                 id="medidasPreview"
@@ -484,14 +612,20 @@
                                 —
                             </div>
 
+
                         </div>
 
+
                     </div>
+
 
                 </div>
 
 
+
+
                 <div class="acoes-preview">
+
 
                     <button
                         id="baixar"
@@ -500,6 +634,7 @@
                         Baixar SVG
                     </button>
 
+
                     <button
                         id="baixarDuplaCamada"
                         disabled
@@ -507,10 +642,14 @@
                         Baixar 2 SVGs — dupla camada
                     </button>
 
+
                 </div>
 
 
+
+
                 <p id="mensagem"></p>
+
 
                 <div class="nota-download">
                     <strong>Dupla camada:</strong>
@@ -518,22 +657,30 @@
                     o segundo contém somente o contorno vermelho das letras.
                 </div>
 
+
             </section>
+
 
         </div>
 
+
     </main>
+
+
 
 
     <script
         src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"
     ></script>
 
+
     <script
         src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"
     ></script>
 
-    <script src="script.js?v=25"></script>
+
+    <script src="script.js?v=26"></script>
+
 
 </body>
 </html>

@@ -1,10 +1,15 @@
-// =====================================================
+﻿// =====================================================
 // Gerador de chaveiros com nome - NuRIA
-// Versão 25
+// Versão 26
 //
 // vermelho = corte
 // azul     = gravação vetorial
 // preto    = preenchimento opcional
+//
+// V26:
+// - versão da ferramenta exibida na interface
+// - limite físico da peça: 80 mm de largura × 50 mm de altura
+// - redução proporcional automática quando o limite é excedido
 //
 // V25:
 // - identificação opcional do autor
@@ -16,108 +21,154 @@
 // =====================================================
 
 
+
+
 // =====================================================
 // INTERFACE
 // =====================================================
 
+
 const inputTexto =
     document.getElementById("texto");
+
 
 const selectFonte =
     document.getElementById("fonte");
 
+
 const inputEngrossar =
     document.getElementById("engrossar");
+
 
 const valorEngrossar =
     document.getElementById("valorEngrossar");
 
+
 const inputEspacamentoLetras =
     document.getElementById("espacamentoLetras");
+
 
 const valorEspacamentoLetras =
     document.getElementById("valorEspacamentoLetras");
 
+
 const selectCapitalizacao =
     document.getElementById("capitalizacao");
+
 
 const inputTamanho =
     document.getElementById("tamanho");
 
+
 const inputBorda =
     document.getElementById("borda");
+
 
 const inputFuro =
     document.getElementById("furo");
 
+
 const inputEspessuraArgola =
     document.getElementById("espessuraArgola");
+
 
 const inputPosicaoArgola =
     document.getElementById("posicaoArgola");
 
+
 const valorPosicaoArgola =
     document.getElementById("valorPosicaoArgola");
+
 
 const inputAlturaFinal =
     document.getElementById("alturaFinal");
 
+
+const versaoFerramenta =
+    document.getElementById("versaoFerramenta");
+
+
 const inputIdentificarAutor =
     document.getElementById("identificarAutor");
+
 
 const inputNomeAutor =
     document.getElementById("nomeAutor");
 
+
 const inputIncluirPreenchimento =
     document.getElementById("incluirPreenchimento");
+
 
 const botaoBaixar =
     document.getElementById("baixar");
 
+
 const botaoBaixarDuplaCamada =
     document.getElementById("baixarDuplaCamada");
+
 
 const dimensoesFinais =
     document.getElementById("dimensoesFinais");
 
+
 const mensagem =
     document.getElementById("mensagem");
+
 
 const mesaMedicao =
     document.getElementById("mesaMedicao");
 
+
 const reguaHorizontal =
     document.getElementById("reguaHorizontal");
+
 
 const reguaVertical =
     document.getElementById("reguaVertical");
 
+
 const areaMedicao =
     document.getElementById("areaMedicao");
+
 
 const pecaPreview =
     document.getElementById("pecaPreview");
 
+
 const medidasPreview =
     document.getElementById("medidasPreview");
+
+
 
 
 // =====================================================
 // CONFIGURAÇÕES
 // =====================================================
 
+
 const ESCALA_CLIPPER = 1000;
 
+
 const PX_POR_MM = 7;
+
 
 const LARGURA_REGUA_VERTICAL = 38;
 const ALTURA_REGUA_HORIZONTAL = 30;
 
+
 const MARGEM_PRANCHETA_MM = 7;
 const MARGEM_SVG_DOWNLOAD_MM = 2;
 
+
+const VERSAO_FERRAMENTA = "26";
+const LARGURA_MAX_CHAVEIRO_MM = 80;
+const ALTURA_MAX_CHAVEIRO_MM = 50;
+
+
 const ESPESSURA_CORTE_MM = 0.15;
 const ESPESSURA_GRAVACAO_MM = 0.15;
+
 
 const TAMANHO_AUTOR_MM = 2.82;
 const TAMANHO_MIN_AUTOR_MM = 1.8;
@@ -125,23 +176,31 @@ const DISTANCIA_AUTOR_CORTE_MM = 5;
 const MARGEM_AUTOR_LATERAL_MM = 2;
 
 
+
+
 // =====================================================
 // ESTADO
 // =====================================================
 
+
 let svgGerado = "";
 let svgGeradoCamada2 = "";
 
+
 let frameAtualizacao = null;
 let geracaoAtual = 0;
+
 
 const cacheFontes = new Map();
 const fontesEmCarregamento = new Map();
 
 
+
+
 // =====================================================
 // MENSAGENS
 // =====================================================
+
 
 function definirMensagem(
     texto,
@@ -150,6 +209,7 @@ function definirMensagem(
     mensagem.textContent =
         texto;
 
+
     mensagem.style.color =
         erro
             ? "#a22"
@@ -157,9 +217,12 @@ function definirMensagem(
 }
 
 
+
+
 // =====================================================
 // NOMES DE ARQUIVO
 // =====================================================
+
 
 function normalizarNomeArquivo(
     texto
@@ -187,11 +250,14 @@ function normalizarNomeArquivo(
 }
 
 
+
+
 function nomeBaseDownload() {
     const texto =
         aplicarCapitalizacao(
             inputTexto.value
         );
+
 
     return (
         normalizarNomeArquivo(
@@ -200,6 +266,8 @@ function nomeBaseDownload() {
         "sem-nome"
     );
 }
+
+
 
 
 function nomeArquivoNormal() {
@@ -211,6 +279,8 @@ function nomeArquivoNormal() {
 }
 
 
+
+
 function nomeArquivoDuplo1() {
     return (
         `chaveiro-${
@@ -218,6 +288,8 @@ function nomeArquivoDuplo1() {
         }-1.svg`
     );
 }
+
+
 
 
 function nomeArquivoDuplo2() {
@@ -229,9 +301,12 @@ function nomeArquivoDuplo2() {
 }
 
 
+
+
 // =====================================================
 // AUTOR
 // =====================================================
+
 
 function escaparXml(
     texto
@@ -245,12 +320,15 @@ function escaparXml(
 }
 
 
+
+
 function obterNomeAutor() {
     if (
         !inputIdentificarAutor.checked
     ) {
         return "";
     }
+
 
     return inputNomeAutor.value
         .trim()
@@ -259,6 +337,8 @@ function obterNomeAutor() {
             " "
         );
 }
+
+
 
 
 function validarAutor() {
@@ -273,15 +353,20 @@ function validarAutor() {
 }
 
 
+
+
 const canvasMedicaoTexto =
     document.createElement(
         "canvas"
     );
 
+
 const contextoMedicaoTexto =
     canvasMedicaoTexto.getContext(
         "2d"
     );
+
+
 
 
 function calcularFonteAutor(
@@ -295,21 +380,26 @@ function calcularFonteAutor(
         return TAMANHO_AUTOR_MM;
     }
 
+
     const fontePx =
         8 * 96 / 72;
 
+
     contextoMedicaoTexto.font =
         `${fontePx}px Arial, Helvetica, sans-serif`;
+
 
     const larguraPx =
         contextoMedicaoTexto
             .measureText(texto)
             .width;
 
+
     const larguraMm =
         larguraPx *
         25.4 /
         96;
+
 
     if (
         larguraMm <=
@@ -318,9 +408,11 @@ function calcularFonteAutor(
         return TAMANHO_AUTOR_MM;
     }
 
+
     const escala =
         larguraDisponivelMm /
         larguraMm;
+
 
     return Math.max(
         TAMANHO_MIN_AUTOR_MM,
@@ -330,15 +422,19 @@ function calcularFonteAutor(
 }
 
 
+
+
 function dadosAutor(
     boundsPeca
 ) {
     const nome =
         obterNomeAutor();
 
+
     if (!nome) {
         return null;
     }
+
 
     const larguraDisponivel =
         Math.max(
@@ -348,11 +444,13 @@ function dadosAutor(
             2
         );
 
+
     const tamanhoFonte =
         calcularFonteAutor(
             nome,
             larguraDisponivel
         );
+
 
     return {
         nome,
@@ -368,6 +466,8 @@ function dadosAutor(
 }
 
 
+
+
 function markupAutor(
     boundsPeca
 ) {
@@ -376,9 +476,11 @@ function markupAutor(
             boundsPeca
         );
 
+
     if (!dados) {
         return "";
     }
+
 
     return `
     <text
@@ -396,6 +498,8 @@ function markupAutor(
 }
 
 
+
+
 function boundsVisuais(
     boundsPeca
 ) {
@@ -404,11 +508,13 @@ function boundsVisuais(
             boundsPeca
         );
 
+
     if (!autor) {
         return {
             ...boundsPeca
         };
     }
+
 
     const maxY =
         Math.max(
@@ -417,6 +523,7 @@ function boundsVisuais(
             autor.tamanhoFonte *
             1.35
         );
+
 
     return {
         minX:
@@ -435,9 +542,12 @@ function boundsVisuais(
 }
 
 
+
+
 // =====================================================
 // CAPITALIZAÇÃO
 // =====================================================
+
 
 function aplicarCapitalizacao(
     texto
@@ -445,14 +555,17 @@ function aplicarCapitalizacao(
     const valor =
         String(texto || "");
 
+
     switch (
         selectCapitalizacao.value
     ) {
         case "upper":
             return valor.toUpperCase();
 
+
         case "lower":
             return valor.toLowerCase();
+
 
         case "capitalize":
             return valor.replace(
@@ -466,15 +579,19 @@ function aplicarCapitalizacao(
                     letra.toUpperCase()
             );
 
+
         default:
             return valor;
     }
 }
 
 
+
+
 // =====================================================
 // CARREGAMENTO DE FONTES
 // =====================================================
+
 
 function carregarFonte(
     caminho
@@ -491,6 +608,7 @@ function carregarFonte(
         );
     }
 
+
     if (
         fontesEmCarregamento.has(
             caminho
@@ -501,9 +619,11 @@ function carregarFonte(
         );
     }
 
+
     definirMensagem(
         "Carregando fonte..."
     );
+
 
     const promessa =
         new Promise(
@@ -521,6 +641,7 @@ function carregarFonte(
                             caminho
                         );
 
+
                         if (erro) {
                             reject(
                                 new Error(
@@ -530,10 +651,12 @@ function carregarFonte(
                             return;
                         }
 
+
                         cacheFontes.set(
                             caminho,
                             fonte
                         );
+
 
                         resolve(
                             fonte
@@ -543,18 +666,23 @@ function carregarFonte(
             }
         );
 
+
     fontesEmCarregamento.set(
         caminho,
         promessa
     );
 
+
     return promessa;
 }
+
+
 
 
 // =====================================================
 // PATH DE TEXTO COM ESPAÇAMENTO
 // =====================================================
+
 
 function criarPathTexto(
     fonte,
@@ -567,12 +695,15 @@ function criarPathTexto(
             texto
         );
 
+
     const path =
         new opentype.Path();
+
 
     const escalaFonte =
         tamanho /
         fonte.unitsPerEm;
+
 
     const espacamentoExtra =
         tamanho *
@@ -582,7 +713,9 @@ function criarPathTexto(
         ) *
         0.22;
 
+
     let x = 0;
+
 
     for (
         let i = 0;
@@ -592,6 +725,7 @@ function criarPathTexto(
         const glyph =
             glyphs[i];
 
+
         const glyphPath =
             glyph.getPath(
                 x,
@@ -599,9 +733,11 @@ function criarPathTexto(
                 tamanho
             );
 
+
         path.commands.push(
             ...glyphPath.commands
         );
+
 
         const advance =
             (
@@ -611,7 +747,9 @@ function criarPathTexto(
             ) *
             escalaFonte;
 
+
         let kerning = 0;
+
 
         if (
             i + 1 <
@@ -627,19 +765,24 @@ function criarPathTexto(
                 escalaFonte;
         }
 
+
         x +=
             advance +
             kerning +
             espacamentoExtra;
     }
 
+
     return path;
 }
+
+
 
 
 // =====================================================
 // CURVAS → POLÍGONOS
 // =====================================================
+
 
 function pontoQuadratico(
     p0,
@@ -650,11 +793,13 @@ function pontoQuadratico(
     const mt =
         1 - t;
 
+
     return {
         x:
             mt * mt * p0.x +
             2 * mt * t * p1.x +
             t * t * p2.x,
+
 
         y:
             mt * mt * p0.y +
@@ -662,6 +807,8 @@ function pontoQuadratico(
             t * t * p2.y
     };
 }
+
+
 
 
 function pontoCubico(
@@ -674,12 +821,14 @@ function pontoCubico(
     const mt =
         1 - t;
 
+
     return {
         x:
             mt * mt * mt * p0.x +
             3 * mt * mt * t * p1.x +
             3 * mt * t * t * p2.x +
             t * t * t * p3.x,
+
 
         y:
             mt * mt * mt * p0.y +
@@ -690,15 +839,20 @@ function pontoCubico(
 }
 
 
+
+
 function pathParaPoligonos(
     path
 ) {
     const poligonos = [];
 
+
     let atual = [];
     let pontoAtual = null;
 
+
     const segmentosCurva = 20;
+
 
     function finalizar() {
         if (
@@ -709,9 +863,11 @@ function pathParaPoligonos(
             );
         }
 
+
         atual = [];
         pontoAtual = null;
     }
+
 
     for (
         const cmd
@@ -726,15 +882,18 @@ function pathParaPoligonos(
                 finalizar();
             }
 
+
             pontoAtual = {
                 x: cmd.x,
                 y: cmd.y
             };
 
+
             atual.push({
                 ...pontoAtual
             });
         }
+
 
         else if (
             cmd.type === "L"
@@ -744,10 +903,12 @@ function pathParaPoligonos(
                 y: cmd.y
             };
 
+
             atual.push({
                 ...pontoAtual
             });
         }
+
 
         else if (
             cmd.type === "Q"
@@ -756,19 +917,23 @@ function pathParaPoligonos(
                 continue;
             }
 
+
             const inicio = {
                 ...pontoAtual
             };
+
 
             const controle = {
                 x: cmd.x1,
                 y: cmd.y1
             };
 
+
             const fim = {
                 x: cmd.x,
                 y: cmd.y
             };
+
 
             for (
                 let i = 1;
@@ -786,9 +951,11 @@ function pathParaPoligonos(
                 );
             }
 
+
             pontoAtual =
                 fim;
         }
+
 
         else if (
             cmd.type === "C"
@@ -797,24 +964,29 @@ function pathParaPoligonos(
                 continue;
             }
 
+
             const inicio = {
                 ...pontoAtual
             };
+
 
             const controle1 = {
                 x: cmd.x1,
                 y: cmd.y1
             };
 
+
             const controle2 = {
                 x: cmd.x2,
                 y: cmd.y2
             };
 
+
             const fim = {
                 x: cmd.x,
                 y: cmd.y
             };
+
 
             for (
                 let i = 1;
@@ -833,9 +1005,11 @@ function pathParaPoligonos(
                 );
             }
 
+
             pontoAtual =
                 fim;
         }
+
 
         else if (
             cmd.type === "Z"
@@ -848,19 +1022,24 @@ function pathParaPoligonos(
         }
     }
 
+
     if (
         atual.length >= 3
     ) {
         finalizar();
     }
 
+
     return poligonos;
 }
+
+
 
 
 // =====================================================
 // CLIPPER
 // =====================================================
+
 
 function converterParaClipper(
     poligonos
@@ -875,6 +1054,7 @@ function converterParaClipper(
                             ESCALA_CLIPPER
                         ),
 
+
                     Y:
                         Math.round(
                             ponto.y *
@@ -884,6 +1064,8 @@ function converterParaClipper(
             )
     );
 }
+
+
 
 
 function unirPaths(
@@ -896,12 +1078,15 @@ function unirPaths(
                 path.length >= 3
         );
 
+
     if (!validos.length) {
         return [];
     }
 
+
     const clipper =
         new ClipperLib.Clipper();
+
 
     clipper.AddPaths(
         validos,
@@ -909,8 +1094,10 @@ function unirPaths(
         true
     );
 
+
     const resultado =
         [];
+
 
     clipper.Execute(
         ClipperLib.ClipType.ctUnion,
@@ -919,8 +1106,11 @@ function unirPaths(
         ClipperLib.PolyFillType.pftNonZero
     );
 
+
     return resultado;
 }
+
+
 
 
 function offsetPaths(
@@ -931,6 +1121,7 @@ function offsetPaths(
         return [];
     }
 
+
     if (
         Math.abs(distancia) <
         0.000001
@@ -940,6 +1131,7 @@ function offsetPaths(
         );
     }
 
+
     const offset =
         new ClipperLib.ClipperOffset(
             2,
@@ -947,14 +1139,17 @@ function offsetPaths(
             ESCALA_CLIPPER
         );
 
+
     offset.AddPaths(
         paths,
         ClipperLib.JoinType.jtRound,
         ClipperLib.EndType.etClosedPolygon
     );
 
+
     const resultado =
         [];
+
 
     offset.Execute(
         resultado,
@@ -962,10 +1157,13 @@ function offsetPaths(
         ESCALA_CLIPPER
     );
 
+
     return unirPaths(
         resultado
     );
 }
+
+
 
 
 function estaDentro(
@@ -979,6 +1177,7 @@ function estaDentro(
         return false;
     }
 
+
     return (
         ClipperLib.Clipper
             .PointInPolygon(
@@ -989,10 +1188,13 @@ function estaDentro(
 }
 
 
+
+
 function areaPath(
     path
 ) {
     let area = 0;
+
 
     for (
         let i = 0;
@@ -1002,6 +1204,7 @@ function areaPath(
         const p1 =
             path[i];
 
+
         const p2 =
             path[
                 (
@@ -1010,6 +1213,7 @@ function areaPath(
                 path.length
             ];
 
+
         area +=
             p1.X *
             p2.Y -
@@ -1017,8 +1221,11 @@ function areaPath(
             p1.Y;
     }
 
+
     return area / 2;
 }
+
+
 
 
 function apenasContornosExternos(
@@ -1036,6 +1243,7 @@ function apenasContornosExternos(
                     )
                 );
 
+
             for (
                 let i = 0;
                 i < paths.length;
@@ -1047,12 +1255,14 @@ function apenasContornosExternos(
                     continue;
                 }
 
+
                 const areaOutro =
                     Math.abs(
                         areaPath(
                             paths[i]
                         )
                     );
+
 
                 if (
                     areaOutro >
@@ -1066,10 +1276,13 @@ function apenasContornosExternos(
                 }
             }
 
+
             return true;
         }
     );
 }
+
+
 
 
 function selecionarContornoPrincipal(
@@ -1079,8 +1292,10 @@ function selecionarContornoPrincipal(
         return null;
     }
 
+
     let principal =
         paths[0];
+
 
     let maiorArea =
         Math.abs(
@@ -1088,6 +1303,7 @@ function selecionarContornoPrincipal(
                 principal
             )
         );
+
 
     for (
         let i = 1;
@@ -1101,6 +1317,7 @@ function selecionarContornoPrincipal(
                 )
             );
 
+
         if (
             area >
             maiorArea
@@ -1108,18 +1325,23 @@ function selecionarContornoPrincipal(
             maiorArea =
                 area;
 
+
             principal =
                 paths[i];
         }
     }
 
+
     return principal;
 }
+
+
 
 
 // =====================================================
 // 0% DA ARGOLA COMEÇA NA ESQUERDA
 // =====================================================
+
 
 function iniciarPathPelaEsquerda(
     path
@@ -1131,9 +1353,11 @@ function iniciarPathPelaEsquerda(
         return path;
     }
 
+
     let minX = Infinity;
     let minY = Infinity;
     let maxY = -Infinity;
+
 
     for (
         const p
@@ -1145,11 +1369,13 @@ function iniciarPathPelaEsquerda(
                 p.X
             );
 
+
         minY =
             Math.min(
                 minY,
                 p.Y
             );
+
 
         maxY =
             Math.max(
@@ -1158,6 +1384,7 @@ function iniciarPathPelaEsquerda(
             );
     }
 
+
     const centroY =
         (
             minY +
@@ -1165,13 +1392,16 @@ function iniciarPathPelaEsquerda(
         ) /
         2;
 
+
     const tolerancia =
         1.5 *
         ESCALA_CLIPPER;
 
+
     let indice = 0;
     let melhorDistancia =
         Infinity;
+
 
     for (
         let i = 0;
@@ -1180,6 +1410,7 @@ function iniciarPathPelaEsquerda(
     ) {
         const p =
             path[i];
+
 
         if (
             p.X <=
@@ -1192,6 +1423,7 @@ function iniciarPathPelaEsquerda(
                     centroY
                 );
 
+
             if (
                 distancia <
                 melhorDistancia
@@ -1199,10 +1431,12 @@ function iniciarPathPelaEsquerda(
                 melhorDistancia =
                     distancia;
 
+
                 indice = i;
             }
         }
     }
+
 
     return [
         ...path.slice(
@@ -1216,9 +1450,12 @@ function iniciarPathPelaEsquerda(
 }
 
 
+
+
 // =====================================================
 // PERÍMETRO / POSIÇÃO DA ARGOLA
 // =====================================================
+
 
 function normalizarVetor(
     x,
@@ -1230,11 +1467,13 @@ function normalizarVetor(
             y
         );
 
+
     if (
         modulo <= 0
     ) {
         return null;
     }
+
 
     return {
         x:
@@ -1247,14 +1486,18 @@ function normalizarVetor(
 }
 
 
+
+
 function construirPerimetro(
     path
 ) {
     const segmentos =
         [];
 
+
     let comprimentoTotal =
         0;
+
 
     for (
         let i = 0;
@@ -1264,6 +1507,7 @@ function construirPerimetro(
         const p1 =
             path[i];
 
+
         const p2 =
             path[
                 (
@@ -1271,6 +1515,7 @@ function construirPerimetro(
                 ) %
                 path.length
             ];
+
 
         const comprimento =
             Math.hypot(
@@ -1280,11 +1525,13 @@ function construirPerimetro(
                 p1.Y
             );
 
+
         if (
             comprimento <= 0
         ) {
             continue;
         }
+
 
         segmentos.push({
             p1,
@@ -1297,15 +1544,19 @@ function construirPerimetro(
             comprimento
         });
 
+
         comprimentoTotal +=
             comprimento;
     }
+
 
     return {
         segmentos,
         comprimentoTotal
     };
 }
+
+
 
 
 function pontoNaDistancia(
@@ -1319,9 +1570,11 @@ function pontoNaDistancia(
         return null;
     }
 
+
     let d =
         distancia %
         comprimentoTotal;
+
 
     if (
         d < 0
@@ -1329,6 +1582,7 @@ function pontoNaDistancia(
         d +=
             comprimentoTotal;
     }
+
 
     for (
         const segmento
@@ -1345,6 +1599,7 @@ function pontoNaDistancia(
                 ) /
                 segmento.comprimento;
 
+
             return {
                 X:
                     segmento.p1.X +
@@ -1353,6 +1608,7 @@ function pontoNaDistancia(
                         segmento.p1.X
                     ) *
                     t,
+
 
                 Y:
                     segmento.p1.Y +
@@ -1365,12 +1621,15 @@ function pontoNaDistancia(
         }
     }
 
+
     return {
         ...segmentos[
             segmentos.length - 1
         ].p2
     };
 }
+
+
 
 
 function pontoNoPerimetro(
@@ -1384,6 +1643,7 @@ function pontoNoPerimetro(
         return null;
     }
 
+
     const {
         segmentos,
         comprimentoTotal
@@ -1392,15 +1652,18 @@ function pontoNoPerimetro(
             path
         );
 
+
     if (
         comprimentoTotal <= 0
     ) {
         return null;
     }
 
+
     let fracao =
         percentual /
         100;
+
 
     if (
         fracao >= 1
@@ -1408,15 +1671,18 @@ function pontoNoPerimetro(
         fracao = 0;
     }
 
+
     if (
         fracao < 0
     ) {
         fracao = 0;
     }
 
+
     const distanciaAtual =
         comprimentoTotal *
         fracao;
+
 
     const pontoAtual =
         pontoNaDistancia(
@@ -1425,9 +1691,11 @@ function pontoNoPerimetro(
             distanciaAtual
         );
 
+
     if (!pontoAtual) {
         return null;
     }
+
 
     const janelaBase =
         Math.min(
@@ -1441,6 +1709,7 @@ function pontoNoPerimetro(
             )
         );
 
+
     function calcularTangente(
         distanciaJanela
     ) {
@@ -1452,6 +1721,7 @@ function pontoNoPerimetro(
                 distanciaJanela
             );
 
+
         const posterior =
             pontoNaDistancia(
                 segmentos,
@@ -1460,12 +1730,14 @@ function pontoNoPerimetro(
                 distanciaJanela
             );
 
+
         if (
             !anterior ||
             !posterior
         ) {
             return null;
         }
+
 
         return normalizarVetor(
             posterior.X -
@@ -1475,11 +1747,13 @@ function pontoNoPerimetro(
         );
     }
 
+
     const curta =
         calcularTangente(
             janelaBase *
             0.35
         );
+
 
     const media =
         calcularTangente(
@@ -1487,10 +1761,12 @@ function pontoNoPerimetro(
             0.70
         );
 
+
     const longa =
         calcularTangente(
             janelaBase
         );
+
 
     if (
         !curta ||
@@ -1499,6 +1775,7 @@ function pontoNoPerimetro(
     ) {
         return null;
     }
+
 
     const tangente =
         normalizarVetor(
@@ -1509,6 +1786,7 @@ function pontoNoPerimetro(
             longa.x *
                 0.20,
 
+
             curta.y *
                 0.45 +
             media.y *
@@ -1517,14 +1795,17 @@ function pontoNoPerimetro(
                 0.20
         );
 
+
     if (!tangente) {
         return null;
     }
+
 
     const area =
         areaPath(
             path
         );
+
 
     const normalExterna =
         area > 0
@@ -1541,14 +1822,17 @@ function pontoNoPerimetro(
                     tangente.x
             };
 
+
     return {
         x:
             pontoAtual.X /
             ESCALA_CLIPPER,
 
+
         y:
             pontoAtual.Y /
             ESCALA_CLIPPER,
+
 
         tangente,
         normal:
@@ -1557,9 +1841,12 @@ function pontoNoPerimetro(
 }
 
 
+
+
 // =====================================================
 // ARGOLA
 // =====================================================
+
 
 function criarCirculo(
     cx,
@@ -1568,6 +1855,7 @@ function criarCirculo(
     segmentos = 96
 ) {
     const path = [];
+
 
     for (
         let i = 0;
@@ -1579,6 +1867,7 @@ function criarCirculo(
             Math.PI *
             i /
             segmentos;
+
 
         path.push({
             X:
@@ -1592,6 +1881,7 @@ function criarCirculo(
                     ) *
                     ESCALA_CLIPPER
                 ),
+
 
             Y:
                 Math.round(
@@ -1607,8 +1897,11 @@ function criarCirculo(
         });
     }
 
+
     return path;
 }
+
+
 
 
 function criarConectorOrientado(
@@ -1621,13 +1914,16 @@ function criarConectorOrientado(
         largura /
         2;
 
+
     const tx =
         tangente.x *
         metade;
 
+
     const ty =
         tangente.y *
         metade;
+
 
     return [
         {
@@ -1649,6 +1945,7 @@ function criarConectorOrientado(
                 )
         },
 
+
         {
             X:
                 Math.round(
@@ -1668,6 +1965,7 @@ function criarConectorOrientado(
                 )
         },
 
+
         {
             X:
                 Math.round(
@@ -1686,6 +1984,7 @@ function criarConectorOrientado(
                     ESCALA_CLIPPER
                 )
         },
+
 
         {
             X:
@@ -1709,9 +2008,12 @@ function criarConectorOrientado(
 }
 
 
+
+
 // =====================================================
 // BOUNDS / TRANSFORMAÇÃO
 // =====================================================
+
 
 function boundingBoxClipper(
     paths
@@ -1720,6 +2022,7 @@ function boundingBoxClipper(
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
+
 
     for (
         const path
@@ -1733,9 +2036,11 @@ function boundingBoxClipper(
                 ponto.X /
                 ESCALA_CLIPPER;
 
+
             const y =
                 ponto.Y /
                 ESCALA_CLIPPER;
+
 
             minX =
                 Math.min(
@@ -1743,17 +2048,20 @@ function boundingBoxClipper(
                     x
                 );
 
+
             minY =
                 Math.min(
                     minY,
                     y
                 );
 
+
             maxX =
                 Math.max(
                     maxX,
                     x
                 );
+
 
             maxY =
                 Math.max(
@@ -1762,6 +2070,7 @@ function boundingBoxClipper(
                 );
         }
     }
+
 
     if (
         !Number.isFinite(
@@ -1778,6 +2087,7 @@ function boundingBoxClipper(
         };
     }
 
+
     return {
         minX,
         minY,
@@ -1791,6 +2101,8 @@ function boundingBoxClipper(
             minY
     };
 }
+
+
 
 
 function escalarPathsClipper(
@@ -1817,6 +2129,8 @@ function escalarPathsClipper(
 }
 
 
+
+
 function escalarPathClipper(
     path,
     escala
@@ -1838,9 +2152,12 @@ function escalarPathClipper(
 }
 
 
+
+
 // =====================================================
 // CLIPPER → SVG
 // =====================================================
+
 
 function numeroSvg(
     valor
@@ -1855,10 +2172,13 @@ function numeroSvg(
 }
 
 
+
+
 function clipperParaSvg(
     paths
 ) {
     let d = "";
+
 
     for (
         const path
@@ -1869,6 +2189,7 @@ function clipperParaSvg(
         ) {
             continue;
         }
+
 
         d +=
             `M ${
@@ -1882,6 +2203,7 @@ function clipperParaSvg(
                     ESCALA_CLIPPER
                 )
             } `;
+
 
         for (
             let i = 1;
@@ -1902,11 +2224,15 @@ function clipperParaSvg(
                 } `;
         }
 
+
         d += "Z ";
     }
 
+
     return d.trim();
 }
+
+
 
 
 function pathClipperParaSvg(
@@ -1920,15 +2246,19 @@ function pathClipperParaSvg(
 }
 
 
+
+
 // =====================================================
 // OPEN TYPE PATH → SVG ESCALADO
 // =====================================================
+
 
 function openTypePathParaSvg(
     path,
     escala
 ) {
     const partes = [];
+
 
     for (
         const cmd
@@ -1954,6 +2284,7 @@ function openTypePathParaSvg(
                 }`
             );
         }
+
 
         else if (
             cmd.type === "Q"
@@ -1982,6 +2313,7 @@ function openTypePathParaSvg(
                 }`
             );
         }
+
 
         else if (
             cmd.type === "C"
@@ -2021,6 +2353,7 @@ function openTypePathParaSvg(
             );
         }
 
+
         else if (
             cmd.type === "Z"
         ) {
@@ -2030,15 +2363,19 @@ function openTypePathParaSvg(
         }
     }
 
+
     return partes.join(
         " "
     );
 }
 
 
+
+
 // =====================================================
 // RÉGUAS
 // =====================================================
+
 
 function gerarReguaHorizontal(
     larguraMm
@@ -2046,11 +2383,13 @@ function gerarReguaHorizontal(
     reguaHorizontal.innerHTML =
         "";
 
+
     reguaHorizontal.style.width =
         `${
             larguraMm *
             PX_POR_MM
         }px`;
+
 
     for (
         let mm = 0;
@@ -2062,8 +2401,10 @@ function gerarReguaHorizontal(
                 "div"
             );
 
+
         marca.className =
             "tick-horizontal";
+
 
         if (
             mm %
@@ -2073,21 +2414,26 @@ function gerarReguaHorizontal(
                 "maior"
             );
 
+
             const label =
                 document.createElement(
                     "span"
                 );
 
+
             label.className =
                 "label";
 
+
             label.textContent =
                 mm;
+
 
             marca.appendChild(
                 label
             );
         }
+
 
         else if (
             mm %
@@ -2098,11 +2444,13 @@ function gerarReguaHorizontal(
             );
         }
 
+
         marca.style.left =
             `${
                 mm *
                 PX_POR_MM
             }px`;
+
 
         reguaHorizontal.appendChild(
             marca
@@ -2111,17 +2459,21 @@ function gerarReguaHorizontal(
 }
 
 
+
+
 function gerarReguaVertical(
     alturaMm
 ) {
     reguaVertical.innerHTML =
         "";
 
+
     reguaVertical.style.height =
         `${
             alturaMm *
             PX_POR_MM
         }px`;
+
 
     for (
         let mm = 0;
@@ -2133,8 +2485,10 @@ function gerarReguaVertical(
                 "div"
             );
 
+
         marca.className =
             "tick-vertical";
+
 
         if (
             mm %
@@ -2144,21 +2498,26 @@ function gerarReguaVertical(
                 "maior"
             );
 
+
             const label =
                 document.createElement(
                     "span"
                 );
 
+
             label.className =
                 "label";
 
+
             label.textContent =
                 mm;
+
 
             marca.appendChild(
                 label
             );
         }
+
 
         else if (
             mm %
@@ -2169,11 +2528,13 @@ function gerarReguaVertical(
             );
         }
 
+
         marca.style.top =
             `${
                 mm *
                 PX_POR_MM
             }px`;
+
 
         reguaVertical.appendChild(
             marca
@@ -2182,9 +2543,12 @@ function gerarReguaVertical(
 }
 
 
+
+
 // =====================================================
 // PRANCHETA
 // =====================================================
+
 
 function atualizarPrancheta(
     svgPreview,
@@ -2205,6 +2569,7 @@ function atualizarPrancheta(
             10
         );
 
+
     const alturaPranchetaMm =
         Math.max(
             60,
@@ -2219,13 +2584,16 @@ function atualizarPrancheta(
             10
         );
 
+
     const larguraPx =
         larguraPranchetaMm *
         PX_POR_MM;
 
+
     const alturaPx =
         alturaPranchetaMm *
         PX_POR_MM;
+
 
     mesaMedicao.style.width =
         `${
@@ -2233,22 +2601,27 @@ function atualizarPrancheta(
             LARGURA_REGUA_VERTICAL
         }px`;
 
+
     mesaMedicao.style.height =
         `${
             alturaPx +
             ALTURA_REGUA_HORIZONTAL
         }px`;
 
+
     areaMedicao.style.width =
         `${larguraPx}px`;
 
+
     areaMedicao.style.height =
         `${alturaPx}px`;
+
 
     areaMedicao.style.setProperty(
         "--grid-1",
         `${PX_POR_MM}px`
     );
+
 
     areaMedicao.style.setProperty(
         "--grid-5",
@@ -2258,6 +2631,7 @@ function atualizarPrancheta(
         }px`
     );
 
+
     areaMedicao.style.setProperty(
         "--grid-10",
         `${
@@ -2266,19 +2640,24 @@ function atualizarPrancheta(
         }px`
     );
 
+
     const pecaWidth =
         visualBounds.width *
         PX_POR_MM;
+
 
     const pecaHeight =
         visualBounds.height *
         PX_POR_MM;
 
+
     pecaPreview.style.width =
         `${pecaWidth}px`;
 
+
     pecaPreview.style.height =
         `${pecaHeight}px`;
+
 
     pecaPreview.style.left =
         `${
@@ -2289,6 +2668,7 @@ function atualizarPrancheta(
             2
         }px`;
 
+
     pecaPreview.style.top =
         `${
             (
@@ -2298,8 +2678,10 @@ function atualizarPrancheta(
             2
         }px`;
 
+
     pecaPreview.innerHTML =
         svgPreview;
+
 
     medidasPreview.textContent =
         `↔ ${
@@ -2310,9 +2692,11 @@ function atualizarPrancheta(
                 .toFixed(1)
         } mm`;
 
+
     gerarReguaHorizontal(
         larguraPranchetaMm
     );
+
 
     gerarReguaVertical(
         alturaPranchetaMm
@@ -2320,9 +2704,12 @@ function atualizarPrancheta(
 }
 
 
+
+
 // =====================================================
 // SVG MARKUP
 // =====================================================
+
 
 function markupChaveiroCompleto({
     pathBase,
@@ -2343,6 +2730,7 @@ function markupChaveiroCompleto({
         stroke-linecap="round"
     />
 
+
     <!-- VERMELHO = FURO -->
     <path
         id="furo-chaveiro"
@@ -2353,6 +2741,7 @@ function markupChaveiroCompleto({
         stroke-linejoin="round"
         stroke-linecap="round"
     />
+
 
     <!-- AZUL = GRAVAÇÃO / PRETO = PREENCHIMENTO OPCIONAL -->
     <path
@@ -2370,12 +2759,15 @@ function markupChaveiroCompleto({
         fill-rule="evenodd"
     />
 
+
     ${
         autorMarkup ||
         ""
     }
     `.trim();
 }
+
+
 
 
 function criarSvgDocumento(
@@ -2386,19 +2778,23 @@ function criarSvgDocumento(
         bounds.minX -
         MARGEM_SVG_DOWNLOAD_MM;
 
+
     const viewY =
         bounds.minY -
         MARGEM_SVG_DOWNLOAD_MM;
+
 
     const viewW =
         bounds.width +
         MARGEM_SVG_DOWNLOAD_MM *
         2;
 
+
     const viewH =
         bounds.height +
         MARGEM_SVG_DOWNLOAD_MM *
         2;
+
 
     return `
 <svg
@@ -2435,80 +2831,104 @@ function criarSvgDocumento(
 }
 
 
+
+
 // =====================================================
 // GERAÇÃO
 // =====================================================
+
 
 async function gerarSvg() {
     const meuId =
         ++geracaoAtual;
 
+
     const inicioTotal =
         performance.now();
+
 
     botaoBaixar.disabled =
         true;
 
+
     botaoBaixarDuplaCamada.disabled =
         true;
+
 
     svgGerado =
         "";
 
+
     svgGeradoCamada2 =
         "";
+
 
     try {
         const textoEntrada =
             inputTexto.value.trim();
+
 
         const texto =
             aplicarCapitalizacao(
                 textoEntrada
             );
 
+
         const tamanho =
             Number(
                 inputTamanho.value
             );
+
 
         const borda =
             Number(
                 inputBorda.value
             );
 
+
         const diametroFuro =
             Number(
                 inputFuro.value
             );
+
 
         const espessuraArgola =
             Number(
                 inputEspessuraArgola.value
             );
 
+
         const posicaoArgola =
             Number(
                 inputPosicaoArgola.value
             );
 
-        const alturaFinal =
+
+        let alturaFinal =
             Number(
                 inputAlturaFinal.value
             );
+
+
+        let limiteDimensionalAplicado =
+            false;
+
 
         const engrossarPercentual =
             Number(
                 inputEngrossar.value
             );
 
+
         const espacamentoPercentual =
             Number(
                 inputEspacamentoLetras.value
             );
 
+
         const incluirPreenchimento =
             inputIncluirPreenchimento.checked;
+
 
         valorPosicaoArgola.textContent =
             `${
@@ -2516,11 +2936,13 @@ async function gerarSvg() {
                     .toFixed(1)
             }%`;
 
+
         valorEngrossar.textContent =
             `${
                 engrossarPercentual
                     .toFixed(0)
             }%`;
+
 
         valorEspacamentoLetras.textContent =
             `${
@@ -2528,11 +2950,13 @@ async function gerarSvg() {
                     .toFixed(0)
             }%`;
 
+
         if (!texto) {
             throw new Error(
                 "Digite um texto."
             );
         }
+
 
         if (
             !Number.isFinite(
@@ -2545,6 +2969,7 @@ async function gerarSvg() {
             );
         }
 
+
         if (
             !Number.isFinite(
                 borda
@@ -2555,6 +2980,7 @@ async function gerarSvg() {
                 "Borda inválida."
             );
         }
+
 
         if (
             !Number.isFinite(
@@ -2567,6 +2993,7 @@ async function gerarSvg() {
             );
         }
 
+
         if (
             !Number.isFinite(
                 espessuraArgola
@@ -2577,6 +3004,7 @@ async function gerarSvg() {
                 "Espessura da argola inválida."
             );
         }
+
 
         if (
             !Number.isFinite(
@@ -2589,12 +3017,32 @@ async function gerarSvg() {
             );
         }
 
+
+        if (
+            alturaFinal >
+            ALTURA_MAX_CHAVEIRO_MM
+        ) {
+            alturaFinal =
+                ALTURA_MAX_CHAVEIRO_MM;
+
+
+            inputAlturaFinal.value =
+                ALTURA_MAX_CHAVEIRO_MM;
+
+
+            limiteDimensionalAplicado =
+                true;
+        }
+
+
         validarAutor();
+
 
         const fonte =
             await carregarFonte(
                 selectFonte.value
             );
+
 
         if (
             meuId !==
@@ -2603,9 +3051,11 @@ async function gerarSvg() {
             return;
         }
 
+
         // =========================================
         // TEXTO
         // =========================================
+
 
         const pathTextoOriginal =
             criarPathTexto(
@@ -2615,10 +3065,12 @@ async function gerarSvg() {
                 espacamentoPercentual
             );
 
+
         const poligonosTexto =
             pathParaPoligonos(
                 pathTextoOriginal
             );
+
 
         if (
             !poligonosTexto.length
@@ -2628,12 +3080,14 @@ async function gerarSvg() {
             );
         }
 
+
         let textoClipper =
             unirPaths(
                 converterParaClipper(
                     poligonosTexto
                 )
             );
+
 
         if (
             !textoClipper.length
@@ -2642,6 +3096,7 @@ async function gerarSvg() {
                 "Não foi possível converter as letras para geometria."
             );
         }
+
 
         // Ajuste de espessura. O percentual é intencionalmente
         // suave para preservar os formatos das fontes.
@@ -2652,6 +3107,7 @@ async function gerarSvg() {
                 100
             ) *
             0.06;
+
 
         if (
             Math.abs(
@@ -2665,6 +3121,7 @@ async function gerarSvg() {
                     deltaEngrossar
                 );
 
+
             if (
                 ajustado.length
             ) {
@@ -2673,9 +3130,11 @@ async function gerarSvg() {
             }
         }
 
+
         // =========================================
         // CONTORNO DA BASE
         // =========================================
+
 
         let contorno =
             offsetPaths(
@@ -2683,10 +3142,12 @@ async function gerarSvg() {
                 borda
             );
 
+
         contorno =
             apenasContornosExternos(
                 contorno
             );
+
 
         if (
             !contorno.length
@@ -2696,19 +3157,23 @@ async function gerarSvg() {
             );
         }
 
+
         // =========================================
         // ARGOLA
         // =========================================
+
 
         let contornoPrincipal =
             selecionarContornoPrincipal(
                 contorno
             );
 
+
         contornoPrincipal =
             iniciarPathPelaEsquerda(
                 contornoPrincipal
             );
+
 
         const posicao =
             pontoNoPerimetro(
@@ -2716,19 +3181,23 @@ async function gerarSvg() {
                 posicaoArgola
             );
 
+
         if (!posicao) {
             throw new Error(
                 "Não foi possível calcular a posição da argola."
             );
         }
 
+
         const raioFuro =
             diametroFuro /
             2;
 
+
         const raioExterno =
             raioFuro +
             espessuraArgola;
+
 
         const sobreposicao =
             Math.max(
@@ -2737,9 +3206,11 @@ async function gerarSvg() {
                 0.7
             );
 
+
         const distanciaCentro =
             raioExterno -
             sobreposicao;
+
 
         const centroArgola = {
             x:
@@ -2747,11 +3218,13 @@ async function gerarSvg() {
                 posicao.normal.x *
                 distanciaCentro,
 
+
             y:
                 posicao.y +
                 posicao.normal.y *
                 distanciaCentro
         };
+
 
         const circuloExterno =
             criarCirculo(
@@ -2760,9 +3233,11 @@ async function gerarSvg() {
                 raioExterno
             );
 
+
         const larguraConector =
             raioExterno *
             1.25;
+
 
         const conector =
             criarConectorOrientado(
@@ -2772,6 +3247,7 @@ async function gerarSvg() {
                 larguraConector
             );
 
+
         let baseCompleta =
             unirPaths([
                 ...contorno,
@@ -2779,10 +3255,12 @@ async function gerarSvg() {
                 conector
             ]);
 
+
         baseCompleta =
             apenasContornosExternos(
                 baseCompleta
             );
+
 
         if (
             !baseCompleta.length
@@ -2792,6 +3270,7 @@ async function gerarSvg() {
             );
         }
 
+
         const furo =
             criarCirculo(
                 centroArgola.x,
@@ -2799,26 +3278,60 @@ async function gerarSvg() {
                 raioFuro
             );
 
+
         // =========================================
         // ESCALA FINAL PARA MILÍMETROS
         // =========================================
+
 
         const bboxDesign =
             boundingBoxClipper(
                 baseCompleta
             );
 
+
         if (
+            bboxDesign.width <= 0 ||
             bboxDesign.height <= 0
         ) {
             throw new Error(
-                "A geometria final possui altura inválida."
+                "A geometria final possui dimensões inválidas."
             );
         }
 
-        const escalaFinal =
+
+        const escalaPorAlturaSolicitada =
             alturaFinal /
             bboxDesign.height;
+
+
+        const escalaPorLarguraMaxima =
+            LARGURA_MAX_CHAVEIRO_MM /
+            bboxDesign.width;
+
+
+        const escalaPorAlturaMaxima =
+            ALTURA_MAX_CHAVEIRO_MM /
+            bboxDesign.height;
+
+
+        const escalaFinal =
+            Math.min(
+                escalaPorAlturaSolicitada,
+                escalaPorLarguraMaxima,
+                escalaPorAlturaMaxima
+            );
+
+
+        if (
+            escalaFinal <
+            escalaPorAlturaSolicitada -
+            0.000001
+        ) {
+            limiteDimensionalAplicado =
+                true;
+        }
+
 
         const baseMm =
             escalarPathsClipper(
@@ -2826,11 +3339,13 @@ async function gerarSvg() {
                 escalaFinal
             );
 
+
         const furoMm =
             escalarPathClipper(
                 furo,
                 escalaFinal
             );
+
 
         const textoMmClipper =
             escalarPathsClipper(
@@ -2838,27 +3353,33 @@ async function gerarSvg() {
                 escalaFinal
             );
 
+
         const boundsPeca =
             boundingBoxClipper(
                 baseMm
             );
+
 
         const boundsTexto =
             boundingBoxClipper(
                 textoMmClipper
             );
 
+
         const pathBase =
             clipperParaSvg(
                 baseMm
             );
+
 
         const pathFuro =
             pathClipperParaSvg(
                 furoMm
             );
 
+
         let pathTexto;
+
 
         if (
             Math.abs(
@@ -2873,6 +3394,7 @@ async function gerarSvg() {
                 );
         }
 
+
         else {
             pathTexto =
                 clipperParaSvg(
@@ -2880,15 +3402,18 @@ async function gerarSvg() {
                 );
         }
 
+
         const autorMarkup =
             markupAutor(
                 boundsPeca
             );
 
+
         const visualBounds =
             boundsVisuais(
                 boundsPeca
             );
+
 
         dimensoesFinais.textContent =
             `Dimensões finais: ${
@@ -2898,6 +3423,7 @@ async function gerarSvg() {
                 boundsPeca.height
                     .toFixed(1)
             } mm`;
+
 
         const completoMarkup =
             markupChaveiroCompleto({
@@ -2909,9 +3435,11 @@ async function gerarSvg() {
                 autorMarkup
             });
 
+
         // =========================================
         // PREVIEW
         // =========================================
+
 
         const svgPreview =
             `
@@ -2943,9 +3471,11 @@ async function gerarSvg() {
 </svg>
             `.trim();
 
+
         // =========================================
         // ARQUIVO 1 / NORMAL
         // =========================================
+
 
         svgGerado =
             criarSvgDocumento(
@@ -2953,11 +3483,13 @@ async function gerarSvg() {
                 visualBounds
             );
 
+
         // =========================================
         // ARQUIVO 2 DA DUPLA CAMADA
         // Somente o contorno do NOME em vermelho.
         // Sem base, sem argola, sem autor e sem preto.
         // =========================================
+
 
         const camada2Markup =
             `
@@ -2974,11 +3506,13 @@ async function gerarSvg() {
     />
             `.trim();
 
+
         svgGeradoCamada2 =
             criarSvgDocumento(
                 camada2Markup,
                 boundsTexto
             );
+
 
         if (
             meuId !==
@@ -2987,17 +3521,27 @@ async function gerarSvg() {
             return;
         }
 
+
         atualizarPrancheta(
             svgPreview,
             visualBounds,
             boundsPeca
         );
 
+
         botaoBaixar.disabled =
             false;
 
+
         botaoBaixarDuplaCamada.disabled =
             false;
+
+
+        const avisoLimite =
+            limiteDimensionalAplicado
+                ? " Limite de 80 × 50 mm aplicado automaticamente."
+                : "";
+
 
         definirMensagem(
             `Pronto em ${
@@ -3007,9 +3551,10 @@ async function gerarSvg() {
                 ).toFixed(0)
             } ms. Arquivo: ${
                 nomeArquivoNormal()
-            }`
+            }.${avisoLimite}`
         );
     }
+
 
     catch (
         erro
@@ -3018,6 +3563,7 @@ async function gerarSvg() {
             erro
         );
 
+
         if (
             meuId ===
             geracaoAtual
@@ -3025,14 +3571,18 @@ async function gerarSvg() {
             svgGerado =
                 "";
 
+
             svgGeradoCamada2 =
                 "";
+
 
             botaoBaixar.disabled =
                 true;
 
+
             botaoBaixarDuplaCamada.disabled =
                 true;
+
 
             definirMensagem(
                 "Erro: " +
@@ -3044,9 +3594,12 @@ async function gerarSvg() {
 }
 
 
+
+
 // =====================================================
 // DOWNLOAD
 // =====================================================
+
 
 function baixarConteudoSvg(
     svg,
@@ -3056,9 +3609,11 @@ function baixarConteudoSvg(
         return;
     }
 
+
     const conteudo =
         '<?xml version="1.0" encoding="UTF-8"?>\n' +
         svg;
+
 
     const blob =
         new Blob(
@@ -3071,29 +3626,37 @@ function baixarConteudoSvg(
             }
         );
 
+
     const url =
         URL.createObjectURL(
             blob
         );
+
 
     const link =
         document.createElement(
             "a"
         );
 
+
     link.href =
         url;
 
+
     link.download =
         nomeArquivo;
+
 
     document.body.appendChild(
         link
     );
 
+
     link.click();
 
+
     link.remove();
+
 
     setTimeout(
         () =>
@@ -3105,14 +3668,18 @@ function baixarConteudoSvg(
 }
 
 
+
+
 function baixarSvg() {
     if (!svgGerado) {
         return;
     }
 
+
     try {
         validarAutor();
     }
+
 
     catch (
         erro
@@ -3122,16 +3689,21 @@ function baixarSvg() {
             true
         );
 
+
         inputNomeAutor.focus();
+
 
         return;
     }
+
 
     baixarConteudoSvg(
         svgGerado,
         nomeArquivoNormal()
     );
 }
+
+
 
 
 function baixarDuplaCamada() {
@@ -3142,9 +3714,11 @@ function baixarDuplaCamada() {
         return;
     }
 
+
     try {
         validarAutor();
     }
+
 
     catch (
         erro
@@ -3154,10 +3728,13 @@ function baixarDuplaCamada() {
             true
         );
 
+
         inputNomeAutor.focus();
+
 
         return;
     }
+
 
     // Duas descargas disparadas pela mesma ação do usuário.
     // Alguns navegadores podem solicitar autorização
@@ -3167,10 +3744,12 @@ function baixarDuplaCamada() {
         nomeArquivoDuplo1()
     );
 
+
     baixarConteudoSvg(
         svgGeradoCamada2,
         nomeArquivoDuplo2()
     );
+
 
     definirMensagem(
         `Gerados: ${
@@ -3182,16 +3761,21 @@ function baixarDuplaCamada() {
 }
 
 
+
+
 // =====================================================
 // ATUALIZAÇÃO
 // =====================================================
+
 
 function solicitarAtualizacao() {
     botaoBaixar.disabled =
         true;
 
+
     botaoBaixarDuplaCamada.disabled =
         true;
+
 
     if (
         frameAtualizacao !==
@@ -3200,11 +3784,13 @@ function solicitarAtualizacao() {
         return;
     }
 
+
     frameAtualizacao =
         requestAnimationFrame(
             () => {
                 frameAtualizacao =
                     null;
+
 
                 gerarSvg();
             }
@@ -3212,9 +3798,12 @@ function solicitarAtualizacao() {
 }
 
 
+
+
 // =====================================================
 // EVENTOS
 // =====================================================
+
 
 [
     inputTexto,
@@ -3233,12 +3822,15 @@ function solicitarAtualizacao() {
                 ? "change"
                 : "input";
 
+
         elemento.addEventListener(
             evento,
             solicitarAtualizacao
         );
     }
 );
+
+
 
 
 inputEngrossar.addEventListener(
@@ -3251,9 +3843,12 @@ inputEngrossar.addEventListener(
                 ).toFixed(0)
             }%`;
 
+
         solicitarAtualizacao();
     }
 );
+
+
 
 
 inputEspacamentoLetras.addEventListener(
@@ -3266,15 +3861,20 @@ inputEspacamentoLetras.addEventListener(
                 ).toFixed(0)
             }%`;
 
+
         solicitarAtualizacao();
     }
 );
+
+
 
 
 selectCapitalizacao.addEventListener(
     "change",
     solicitarAtualizacao
 );
+
+
 
 
 inputPosicaoArgola.addEventListener(
@@ -3287,9 +3887,12 @@ inputPosicaoArgola.addEventListener(
                 ).toFixed(1)
             }%`;
 
+
         solicitarAtualizacao();
     }
 );
+
+
 
 
 inputIncluirPreenchimento.addEventListener(
@@ -3298,11 +3901,20 @@ inputIncluirPreenchimento.addEventListener(
 );
 
 
+
+
 inputIdentificarAutor.addEventListener(
     "change",
     () => {
+        if (versaoFerramenta) {
+            versaoFerramenta.textContent =
+                `v${VERSAO_FERRAMENTA}`;
+        }
+
+
         inputNomeAutor.disabled =
             !inputIdentificarAutor.checked;
+
 
         if (
             inputIdentificarAutor.checked
@@ -3310,9 +3922,12 @@ inputIdentificarAutor.addEventListener(
             inputNomeAutor.focus();
         }
 
+
         solicitarAtualizacao();
     }
 );
+
+
 
 
 inputNomeAutor.addEventListener(
@@ -3325,9 +3940,12 @@ inputNomeAutor.addEventListener(
                     " "
                 );
 
+
         solicitarAtualizacao();
     }
 );
+
+
 
 
 botaoBaixar.addEventListener(
@@ -3336,21 +3954,27 @@ botaoBaixar.addEventListener(
 );
 
 
+
+
 botaoBaixarDuplaCamada.addEventListener(
     "click",
     baixarDuplaCamada
 );
 
 
+
+
 // =====================================================
 // INICIALIZAÇÃO
 // =====================================================
+
 
 window.addEventListener(
     "load",
     () => {
         inputNomeAutor.disabled =
             !inputIdentificarAutor.checked;
+
 
         valorEngrossar.textContent =
             `${
@@ -3359,6 +3983,7 @@ window.addEventListener(
                 ).toFixed(0)
             }%`;
 
+
         valorEspacamentoLetras.textContent =
             `${
                 Number(
@@ -3366,12 +3991,14 @@ window.addEventListener(
                 ).toFixed(0)
             }%`;
 
+
         valorPosicaoArgola.textContent =
             `${
                 Number(
                     inputPosicaoArgola.value
                 ).toFixed(1)
             }%`;
+
 
         solicitarAtualizacao();
     }

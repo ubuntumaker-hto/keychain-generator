@@ -1,12 +1,14 @@
-* {
+﻿* {
     box-sizing: border-box;
 }
+
 
 html,
 body {
     margin: 0;
     min-height: 100%;
 }
+
 
 body {
     padding: 14px;
@@ -16,9 +18,12 @@ body {
 }
 
 
+
+
 /* =========================================
    CONTAINER
    ========================================= */
+
 
 .container {
     width: 100%;
@@ -31,15 +36,36 @@ body {
 }
 
 
+
+
 /* =========================================
    CABEÇALHO
    ========================================= */
 
+
 .cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
     margin-bottom: 15px;
     border-bottom: 1px solid #ededed;
     padding-bottom: 13px;
 }
+
+
+.versao-ferramenta {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border: 1px solid #d8d8d8;
+    border-radius: 999px;
+    background: #f5f5f5;
+    color: #666;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
 
 h1 {
     margin: 0;
@@ -47,11 +73,13 @@ h1 {
     line-height: 1.1;
 }
 
+
 .introducao {
     margin: 5px 0 0 0;
     color: #666;
     font-size: 13px;
 }
+
 
 h2 {
     margin: 0;
@@ -59,9 +87,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    LAYOUT PRINCIPAL
    ========================================= */
+
 
 .painel {
     display: grid;
@@ -71,9 +102,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    CONTROLES
    ========================================= */
+
 
 .controles {
     display: flex;
@@ -81,17 +115,20 @@ h2 {
     gap: 9px;
 }
 
+
 .grupo-controle {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
+
 .grupo-controle label,
 .controles > label {
     font-size: 13px;
     font-weight: 500;
 }
+
 
 .controles input[type="text"],
 .controles input[type="number"],
@@ -105,6 +142,7 @@ h2 {
     font-size: 14px;
 }
 
+
 .controles input[type="text"]:focus,
 .controles input[type="number"]:focus,
 .controles select:focus {
@@ -112,16 +150,19 @@ h2 {
     border-color: #555;
 }
 
+
 .controles input:disabled {
     background: #eeeeee;
     color: #999;
     cursor: not-allowed;
 }
 
+
 .controles input[type="range"] {
     width: 100%;
     margin: 2px 0;
 }
+
 
 .grupo-controle small {
     color: #777;
@@ -130,9 +171,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    PARÂMETROS EM DUAS COLUNAS
    ========================================= */
+
 
 .grade-parametros {
     display: grid;
@@ -141,13 +185,17 @@ h2 {
 }
 
 
+
+
 /* =========================================
    MAIS OPÇÕES
    ========================================= */
 
+
 .mais-opcoes {
     margin: 1px 0;
 }
+
 
 .mais-opcoes summary {
     position: relative;
@@ -165,9 +213,11 @@ h2 {
     list-style: none;
 }
 
+
 .mais-opcoes summary::-webkit-details-marker {
     display: none;
 }
+
 
 .mais-opcoes summary::before {
     content: "▸";
@@ -176,9 +226,11 @@ h2 {
     color: #999;
 }
 
+
 .mais-opcoes[open] summary::before {
     content: "▾";
 }
+
 
 .mais-opcoes-conteudo {
     margin-top: 6px;
@@ -186,19 +238,23 @@ h2 {
     border-left: 2px solid #eeeeee;
 }
 
+
 .opcao-avancada {
     margin-bottom: 10px;
 }
 
+
 .opcao-avancada:last-child {
     margin-bottom: 2px;
 }
+
 
 .opcao-avancada > label {
     display: block;
     margin-bottom: 4px;
     font-size: 13px;
 }
+
 
 .opcao-cabecalho {
     display: flex;
@@ -207,9 +263,11 @@ h2 {
     gap: 8px;
 }
 
+
 .opcao-cabecalho label {
     font-size: 13px;
 }
+
 
 .valor-opcao {
     min-width: 46px;
@@ -222,9 +280,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    IDENTIFICAÇÃO / PREENCHIMENTO
    ========================================= */
+
 
 .identificacao-box,
 .preenchimento-box {
@@ -235,14 +296,17 @@ h2 {
     border-radius: 6px;
 }
 
+
 .identificacao-box {
     background: #f4f8fb;
     border-color: #d8e2ea;
 }
 
+
 .campo-autor {
     margin-top: 9px;
 }
+
 
 .checkbox-container {
     display: flex;
@@ -252,11 +316,13 @@ h2 {
     font-size: 13px;
 }
 
+
 .checkbox-container input {
     width: 16px;
     height: 16px;
     margin: 0;
 }
+
 
 .aviso-fabricacao {
     margin: 6px 0 0 23px;
@@ -266,9 +332,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    LEGENDA
    ========================================= */
+
 
 .legenda-cores {
     display: flex;
@@ -278,26 +347,33 @@ h2 {
     font-size: 11px;
 }
 
+
 .legenda.vermelho {
     color: #d00000;
 }
 
+
 .legenda.azul {
     color: #0000cc;
 }
+
 
 .legenda.preto {
     color: #111111;
 }
 
 
+
+
 /* =========================================
    VISUALIZAÇÃO
    ========================================= */
 
+
 .visualizacao {
     min-width: 0;
 }
+
 
 .visualizacao-cabecalho {
     display: flex;
@@ -307,11 +383,13 @@ h2 {
     margin-bottom: 7px;
 }
 
+
 .descricao-preview {
     margin: 3px 0 0 0;
     color: #777;
     font-size: 12px;
 }
+
 
 #dimensoesFinais {
     margin: 0;
@@ -324,9 +402,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    SCROLL DA PRANCHETA
    ========================================= */
+
 
 .preview-scroll {
     width: 100%;
@@ -335,9 +416,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    PRANCHETA
    ========================================= */
+
 
 .mesa-medicao {
     position: relative;
@@ -348,6 +432,7 @@ h2 {
     overflow: hidden;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
+
 
 .canto-regua {
     position: absolute;
@@ -366,6 +451,7 @@ h2 {
     z-index: 5;
 }
 
+
 .regua-horizontal {
     position: absolute;
     left: 38px;
@@ -376,6 +462,7 @@ h2 {
     overflow: hidden;
     z-index: 4;
 }
+
 
 .regua-vertical {
     position: absolute;
@@ -389,9 +476,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    MARCAS DAS RÉGUAS
    ========================================= */
+
 
 .tick-horizontal {
     position: absolute;
@@ -401,14 +491,17 @@ h2 {
     background: #bbb;
 }
 
+
 .tick-horizontal.medio {
     height: 9px;
 }
+
 
 .tick-horizontal.maior {
     height: 13px;
     background: #999;
 }
+
 
 .tick-horizontal .label {
     position: absolute;
@@ -420,6 +513,7 @@ h2 {
     white-space: nowrap;
 }
 
+
 .tick-vertical {
     position: absolute;
     right: 0;
@@ -428,14 +522,17 @@ h2 {
     background: #bbb;
 }
 
+
 .tick-vertical.medio {
     width: 9px;
 }
+
 
 .tick-vertical.maior {
     width: 13px;
     background: #999;
 }
+
 
 .tick-vertical .label {
     position: absolute;
@@ -447,9 +544,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    GRADE
    ========================================= */
+
 
 .area-medicao {
     position: absolute;
@@ -474,15 +574,19 @@ h2 {
 }
 
 
+
+
 /* =========================================
    CHAVEIRO
    ========================================= */
+
 
 .peca-preview {
     position: absolute;
     display: block;
     z-index: 2;
 }
+
 
 .peca-preview svg {
     display: block;
@@ -492,9 +596,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    MEDIDAS
    ========================================= */
+
 
 .medidas-preview {
     position: absolute;
@@ -510,9 +617,12 @@ h2 {
 }
 
 
+
+
 /* =========================================
    BOTÕES ABAIXO DA PRANCHETA
    ========================================= */
+
 
 .acoes-preview {
     display: grid;
@@ -520,6 +630,7 @@ h2 {
     gap: 10px;
     margin-top: 7px;
 }
+
 
 button {
     min-height: 40px;
@@ -536,18 +647,22 @@ button {
         transform 0.05s ease;
 }
 
+
 button:hover:not(:disabled) {
     background: #3b3b3b;
 }
+
 
 button:active:not(:disabled) {
     transform: translateY(1px);
 }
 
+
 button:disabled {
     background: #aaa;
     cursor: default;
 }
+
 
 #mensagem {
     min-height: 17px;
@@ -556,6 +671,7 @@ button:disabled {
     font-size: 11px;
     text-align: right;
 }
+
 
 .nota-download {
     margin-top: 9px;
@@ -569,35 +685,44 @@ button:disabled {
 }
 
 
+
+
 /* =========================================
    RESPONSIVO
    ========================================= */
+
 
 @media (max-width: 850px) {
     body {
         padding: 8px;
     }
 
+
     .container {
         padding: 18px;
     }
+
 
     .painel {
         grid-template-columns: 1fr;
     }
 
+
     h1 {
         font-size: 25px;
     }
+
 
     .acoes-preview {
         grid-template-columns: 1fr;
     }
 
+
     .visualizacao-cabecalho {
         flex-direction: column;
     }
 }
+
 
 @media (max-width: 520px) {
     .grade-parametros {
