@@ -1,10 +1,15 @@
 ﻿// =====================================================
 // Gerador de chaveiros com nome - NuRIA
-// Versão 26
+// Versão 27
 //
 // vermelho = corte
 // azul     = gravação vetorial
 // preto    = preenchimento opcional
+//
+// V27:
+// - identificação do autor ativada por padrão
+// - nome do autor acompanha o texto do chaveiro por padrão
+// - edição manual do nome do autor interrompe a sincronização automática
 //
 // V26:
 // - versão da ferramenta exibida na interface
@@ -161,7 +166,7 @@ const MARGEM_PRANCHETA_MM = 7;
 const MARGEM_SVG_DOWNLOAD_MM = 2;
 
 
-const VERSAO_FERRAMENTA = "26";
+const VERSAO_FERRAMENTA = "27";
 const LARGURA_MAX_CHAVEIRO_MM = 80;
 const ALTURA_MAX_CHAVEIRO_MM = 50;
 
@@ -189,6 +194,8 @@ let svgGeradoCamada2 = "";
 
 let frameAtualizacao = null;
 let geracaoAtual = 0;
+
+let nomeAutorPersonalizado = false;
 
 
 const cacheFontes = new Map();
@@ -320,6 +327,39 @@ function escaparXml(
 }
 
 
+
+
+function nomeAutorPadrao() {
+    return aplicarCapitalizacao(
+        inputTexto.value
+    )
+        .trim()
+        .replace(
+            /\s+/g,
+            " "
+        )
+        .slice(
+            0,
+            Number(
+                inputNomeAutor.maxLength
+            ) || 40
+        );
+}
+
+
+function sincronizarNomeAutorComChaveiro(
+    forcar = false
+) {
+    if (
+        !forcar &&
+        nomeAutorPersonalizado
+    ) {
+        return;
+    }
+
+    inputNomeAutor.value =
+        nomeAutorPadrao();
+}
 
 
 function obterNomeAutor() {
@@ -3806,7 +3846,6 @@ function solicitarAtualizacao() {
 
 
 [
-    inputTexto,
     selectFonte,
     inputTamanho,
     inputBorda,
@@ -3830,6 +3869,16 @@ function solicitarAtualizacao() {
     }
 );
 
+
+
+
+inputTexto.addEventListener(
+    "input",
+    () => {
+        sincronizarNomeAutorComChaveiro();
+        solicitarAtualizacao();
+    }
+);
 
 
 
@@ -3871,7 +3920,10 @@ inputEspacamentoLetras.addEventListener(
 
 selectCapitalizacao.addEventListener(
     "change",
-    solicitarAtualizacao
+    () => {
+        sincronizarNomeAutorComChaveiro();
+        solicitarAtualizacao();
+    }
 );
 
 
@@ -3906,12 +3958,6 @@ inputIncluirPreenchimento.addEventListener(
 inputIdentificarAutor.addEventListener(
     "change",
     () => {
-        if (versaoFerramenta) {
-            versaoFerramenta.textContent =
-                `v${VERSAO_FERRAMENTA}`;
-        }
-
-
         inputNomeAutor.disabled =
             !inputIdentificarAutor.checked;
 
@@ -3919,6 +3965,7 @@ inputIdentificarAutor.addEventListener(
         if (
             inputIdentificarAutor.checked
         ) {
+            sincronizarNomeAutorComChaveiro();
             inputNomeAutor.focus();
         }
 
@@ -3933,6 +3980,10 @@ inputIdentificarAutor.addEventListener(
 inputNomeAutor.addEventListener(
     "input",
     () => {
+        nomeAutorPersonalizado =
+            true;
+
+
         inputNomeAutor.value =
             inputNomeAutor.value
                 .replace(
@@ -3972,6 +4023,21 @@ botaoBaixarDuplaCamada.addEventListener(
 window.addEventListener(
     "load",
     () => {
+        if (versaoFerramenta) {
+            versaoFerramenta.textContent =
+                `v${VERSAO_FERRAMENTA}`;
+        }
+
+
+        nomeAutorPersonalizado =
+            false;
+
+
+        sincronizarNomeAutorComChaveiro(
+            true
+        );
+
+
         inputNomeAutor.disabled =
             !inputIdentificarAutor.checked;
 
