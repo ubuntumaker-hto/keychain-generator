@@ -1,6 +1,6 @@
 ﻿// =====================================================
 // Gerador de chaveiros com nome - NuRIA
-// Versão 27
+// Versão 27.1.0
 //
 // vermelho = corte
 // azul     = gravação vetorial
@@ -166,7 +166,7 @@ const MARGEM_PRANCHETA_MM = 7;
 const MARGEM_SVG_DOWNLOAD_MM = 2;
 
 
-const VERSAO_FERRAMENTA = "27";
+const VERSAO_FERRAMENTA = "27.1.0";
 const LARGURA_MAX_CHAVEIRO_MM = 80;
 const ALTURA_MAX_CHAVEIRO_MM = 50;
 
